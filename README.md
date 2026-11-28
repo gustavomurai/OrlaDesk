@@ -1,6 +1,6 @@
 # OrlaDesk
 
-**Em desenvolvimento · Base documental inicial**
+**Em desenvolvimento · Fundação .NET**
 
 OrlaDesk é um projeto de portfólio em C#/.NET para demonstrar uma aplicação full stack de atendimento e gestão de SLA voltada a pequenas empresas. A demonstração usará exclusivamente dados fictícios.
 
@@ -18,12 +18,15 @@ OrlaDesk é um projeto de portfólio em C#/.NET para demonstrar uma aplicação 
 - **Frontend:** React, TypeScript, Vite e Tailwind CSS.
 - **Qualidade e documentação:** xUnit, testes de integração com banco relacional, OpenAPI/Swagger e GitHub Actions.
 
-A arquitetura prevista é um monólito em camadas, com API, aplicação, domínio e infraestrutura.
+A solução .NET está organizada como um monólito em camadas, com API, aplicação, domínio e infraestrutura.
 
 ## Estado atual
 
-O repositório contém a documentação inicial. As instruções para executar a aplicação e reproduzir a demonstração serão incluídas à medida que esses fluxos forem implementados.
+A solução `OrlaDesk.slnx` usa o SDK .NET 10.0.404 ou um patch compatível. Para restaurar e compilar, execute `dotnet restore OrlaDesk.slnx` e `dotnet build OrlaDesk.slnx --no-restore` na raiz do repositório.
+
+Para consultar o documento OpenAPI inicial, execute `dotnet run --project src/OrlaDesk.Api --launch-profile http` e abra `http://localhost:5080/openapi/v1.json`. O documento ainda não contém operações de negócio.
 
 - [Plano, escopo e critérios de aceitação](PLAN.md)
 - [Progresso e ambiente de desenvolvimento](PROGRESS.md)
 - [Diretrizes de desenvolvimento](AGENTS.md)
+- [Arquitetura e estrutura da solução](docs/ARCHITECTURE.md)

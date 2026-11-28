@@ -39,9 +39,15 @@ Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e 
 4. **SLA e consultas.** Implementar a contagem em horário útil, pausa e retomada, pesquisa, filtros, paginação e indicadores.
 5. **Interface e entrega do MVP.** Integrar os fluxos no frontend, verificar responsividade e acessibilidade, consolidar os testes e o GitHub Actions e documentar a API e a demonstração.
 
+## Decisões da fundação .NET
+
+- As etapas 11 e 12 foram implementadas na Tarefa 003 e aguardam revisão independente e commit. A solução `OrlaDesk.slnx` reúne quatro projetos de produção e dois projetos de teste, todos em `net10.0`. As responsabilidades e as referências estão em [Arquitetura](docs/ARCHITECTURE.md).
+- O `global.json` define o SDK 10.0.404 com `latestPatch` para aceitar patches estáveis compatíveis da faixa 10.0.4xx. A API usa Controllers e publica o documento OpenAPI somente em desenvolvimento. A interface interativa fica para uma etapa posterior.
+- A convenção inicial usa UTF-8 e LF, com CRLF para scripts `.bat` e `.cmd` na árvore de trabalho. A indentação é de quatro espaços para C# e PowerShell e de dois espaços nos demais arquivos de texto.
+
 ## Decisões pendentes
 
-- Definir as convenções do repositório, os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
+- Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
 - Definir a matriz de permissões e visibilidade dos chamados e o fluxo de cadastro e provisionamento de perfis.
 - Escolher como o frontend manterá a sessão autenticada e como será servido em relação à API.
 - Definir as transições permitidas e os eventos que devem aparecer no histórico.

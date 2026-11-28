@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OrlaDesk.Api/OrlaDesk.Api.csproj" />
+    <Project Path="src/OrlaDesk.Application/OrlaDesk.Application.csproj" />
+    <Project Path="src/OrlaDesk.Domain/OrlaDesk.Domain.csproj" />
+    <Project Path="src/OrlaDesk.Infrastructure/OrlaDesk.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrlaDesk.IntegrationTests/OrlaDesk.IntegrationTests.csproj" />
+    <Project Path="tests/OrlaDesk.UnitTests/OrlaDesk.UnitTests.csproj" />
+  </Folder>
+</Solution>
