@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using OrlaDesk.Domain.Tickets;
+using OrlaDesk.Infrastructure.Identity;
 using OrlaDesk.Infrastructure.Persistence;
 using Xunit.Abstractions;
 
@@ -25,7 +26,9 @@ public sealed class SqlServerPhysicalTests(ITestOutputHelper output)
         var autoClose = await db.Database.SqlQuery<bool>(
             $"SELECT is_auto_close_on AS [Value] FROM sys.databases WHERE name = DB_NAME()").SingleAsync();
         Assert.False(autoClose);
-        Assert.EndsWith("_InitialCreate", Assert.Single(await db.Database.GetAppliedMigrationsAsync()));
+        Assert.Collection(await db.Database.GetAppliedMigrationsAsync(),
+            migration => Assert.EndsWith("_InitialCreate", migration),
+            migration => Assert.EndsWith("_AddIdentity", migration));
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.False(db.Database.HasPendingModelChanges());
         Assert.Empty(await db.Tickets.ToListAsync());
@@ -47,7 +50,7 @@ public sealed class SqlServerPhysicalTests(ITestOutputHelper output)
 
         await using (var write = database.CreateContext())
         {
-            write.AddRange(ticket, comment);
+            write.AddRange(NewTestUser(), ticket, comment);
             await write.SaveChangesAsync();
             originalVersion = VersionOf(write, ticket);
             Assert.Equal(8, originalVersion.Length);
@@ -302,10 +305,24 @@ public sealed class SqlServerPhysicalTests(ITestOutputHelper output)
     {
         await using var db = database.CreateContext();
         var ticket = NewTicket();
+        if (!await db.Users.AnyAsync(user => user.Id == UserId))
+        {
+            db.Users.Add(NewTestUser());
+        }
+
         db.Add(ticket);
         await db.SaveChangesAsync();
         return ticket.Id;
     }
+
+    private static ApplicationUser NewTestUser() => new()
+    {
+        Id = UserId,
+        UserName = "persistence@example.invalid",
+        NormalizedUserName = "PERSISTENCE@EXAMPLE.INVALID",
+        Email = "persistence@example.invalid",
+        NormalizedEmail = "PERSISTENCE@EXAMPLE.INVALID"
+    };
 
     private static byte[] VersionOf(OrlaDeskDbContext db, Ticket ticket) =>
         Assert.IsType<byte[]>(db.Entry(ticket).Property<byte[]>("RowVersion").CurrentValue);

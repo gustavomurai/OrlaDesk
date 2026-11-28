@@ -11,7 +11,8 @@
 - A etapa 10, **Definições técnicas iniciais**, já estava concluída no início do dia. As etapas 11 e 12 da fundação .NET foram revisadas e aprovadas. O desenvolvedor confirmou a publicação do terceiro commit, `4be50bd`. Antes da Tarefa 004, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 13, **Modelagem do domínio**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quarto commit, `1305bdc`. Antes da Tarefa 005, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 14, **Entity Framework Core e SQL Server**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quinto commit, `70359d6`. Antes da Tarefa 006, a inspeção local confirmou o commit em `main` e em `origin/main`, com árvore de trabalho limpa.
-- O roadmap geral tem **14 de 50 etapas concluídas (28%)**. A etapa 15, **Migrations e banco inicial**, passou pela revisão independente e aguarda aprovação final e commit.
+- A etapa 15, **Migrations e banco inicial**, foi revisada, aprovada e publicada no commit `bffebe6`. A inspeção local antes da Tarefa 007 confirmou `main` e `origin/main` nesse commit e a árvore de trabalho limpa.
+- O roadmap geral tem **15 de 50 etapas concluídas (30%)**. O roadmap OrlaDesk, incluindo a preparação inicial, tem **15 de 30 (50%)**. A etapa 16, **Fundação de identidade e segurança**, recebeu aprovação técnica e aguarda commit e push.
 - O domínio de chamados reúne `Ticket`, `TicketComment` e `TicketHistoryEntry`, com testes unitários de comportamento. As regras e as decisões pendentes estão em [Domínio de chamados](docs/DOMAIN.md).
 
 ## Ambiente confirmado pelo desenvolvedor
@@ -72,7 +73,20 @@
 - O desenvolvedor recuperou manualmente `OrlaDesk_Dev` e confirmou o banco `ONLINE` com `AUTO_CLOSE` desativado. Antes da migration, executou `DBCC CHECKDB`, que retornou zero erros de alocação e consistência. Confirmou a aplicação de `20261128220427_InitialCreate` com EF Core 10.0.15, zero migrations pendentes e a presença de `Tickets`, `TicketComments`, `TicketHistoryEntries` e `__EFMigrationsHistory`. A causa original do bloqueio do LDF segue inconclusiva.
 - Nesta finalização, a compilação passou com zero avisos e zero erros. Os **8 testes físicos** passaram com zero falhas e zero ignorados. O teste da migration confirmou `AUTO_CLOSE` desativado em `sys.databases`, e o fixture confirmou a remoção dos oito bancos descartáveis da execução. O relatório está em `artifacts/task006-tests/sqlserver-autoclose.trx`. A execução se limitou aos descartáveis e `git diff --check` passou.
 
+## Verificações da Tarefa 007
+
+- A restauração e a compilação passaram nos seis projetos. A compilação teve zero avisos e zero erros. A auditoria direta e transitiva pelo NuGet.org não reportou vulnerabilidades.
+- Foram aprovados **47 casos unitários, 36 de configuração e modelo e 12 físicos**, totalizando **95**, com zero falhas ou ignorados. Os testes cobriram políticas de senha, e-mail, bloqueio e perfis, configuração de cookies e antiforgery, integridade referencial e regressões de concorrência e rollback.
+- `20261128230232_AddIdentity` foi aplicada em descartáveis novos e em banco com apenas `InitialCreate` e sem chamados. Em uma base com chamado legado, o upgrade abortou sem alterar o esquema ou o registro. O modelo coincide com o snapshot. Os arquivos de `InitialCreate` passaram na comparação com o commit aprovado.
+- O fixture confirmou a remoção dos 12 descartáveis pelo nome e pela identidade do banco. Os testes mantiveram a conexão criptografada e usaram a exceção de certificado local autorizada para a sessão. Nessa execução, a migration foi aplicada somente aos descartáveis. O relatório está em `artifacts/stage16-tests/stage16.trx`. `git diff --check` passou.
+
+## Encerramento técnico da etapa 16
+
+- A revisão independente aprovou a etapa. O desenvolvedor confirmou manualmente que o certificado HTTPS do ASP.NET Core é válido e confiável e que `20261128230232_AddIdentity` foi aplicada em `OrlaDesk_Dev`.
+- O desenvolvedor confirmou duas migrations aplicadas, nenhuma pendente, as onze tabelas esperadas, os perfis `Admin`, `Agent` e `Requester` registrados e zero usuários cadastrados. O banco estava `ONLINE` com `AUTO_CLOSE` desativado.
+- Os 95 testes aprovados são da execução anterior. O encerramento se limita à documentação e às verificações Git.
+
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- Aguardar a aprovação final da etapa 15 e registrar o commit. O tratamento de conflitos nos casos de uso e as FKs de identidade permanecem pendentes.
+- Registrar o commit e o push da etapa 16. Permanecem pendentes o provisionamento seguro do primeiro administrador, os endpoints de autenticação, o fluxo de sessão, a autorização nos casos de uso e os testes HTTP, incluindo CSRF de ponta a ponta. O upgrade de bancos com chamados legados requer mapeamento de usuários.

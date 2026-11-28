@@ -12,7 +12,7 @@ O `OrlaDeskDbContext` fica em `OrlaDesk.Infrastructure/Persistence`. Cada entida
 
 As chaves `Guid` usam `uniqueidentifier` e mantêm os valores gerados pelo domínio. As datas usam `datetimeoffset(7)` para preservar o deslocamento zero gravado pelo domínio e a precisão de sete casas fracionárias. Os construtores privados de materialização e os setters privados permitem reidratar os dados existentes sem gerar novos identificadores ou eventos. O EF Core acessa a lista de histórico pelo campo privado `_history`.
 
-Comentários e histórico se relacionam com chamados por FKs obrigatórias em `TicketId`, ambas configuradas com `NoAction`. Excluir um chamado com dependentes é bloqueado pela integridade referencial. Os identificadores de solicitante, responsável e autor permanecem como `Guid`. Suas FKs serão estabelecidas na integração com ASP.NET Core Identity, na etapa 16.
+Comentários e histórico se relacionam com chamados por FKs obrigatórias em `TicketId`, ambas configuradas com `NoAction`. Excluir um chamado com dependentes é bloqueado pela integridade referencial. A migration `AddIdentity` adiciona FKs `Guid` com `NoAction` para solicitante, responsável e autor. O responsável continua opcional. [Identidade e segurança](IDENTITY.md)
 
 A migration usa dez constraints `CHECK` para os valores inteiros de estado e prioridade, sequência positiva, contador não negativo, data de atualização igual ou posterior à abertura e deslocamento UTC zero nas três tabelas. O domínio valida `Guid.Empty` e decide quais transições são admissíveis. As chaves primárias e estrangeiras existentes asseguram identidade e vínculo relacional.
 

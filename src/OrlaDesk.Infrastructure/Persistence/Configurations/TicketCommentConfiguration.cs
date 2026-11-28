@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using OrlaDesk.Domain.Tickets;
+using OrlaDesk.Infrastructure.Identity;
 
 namespace OrlaDesk.Infrastructure.Persistence.Configurations;
 
@@ -20,6 +21,8 @@ internal sealed class TicketCommentConfiguration : IEntityTypeConfiguration<Tick
 
         builder.HasOne<Ticket>().WithMany()
             .HasForeignKey(comment => comment.TicketId).IsRequired().OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(comment => comment.AuthorId).IsRequired().OnDelete(DeleteBehavior.NoAction);
         builder.HasIndex(comment => comment.TicketId);
     }
 }

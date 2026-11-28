@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using OrlaDesk.Domain.Tickets;
+using OrlaDesk.Infrastructure.Identity;
 
 namespace OrlaDesk.Infrastructure.Persistence.Configurations;
 
@@ -32,6 +33,11 @@ internal sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.Property<long>("_lastHistorySequence").HasColumnName("LastHistorySequence")
             .HasColumnType("bigint").IsRequired();
         builder.Property<byte[]>("RowVersion").HasColumnType("rowversion").IsRequired().IsRowVersion();
+
+        builder.HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(ticket => ticket.RequesterId).IsRequired().OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(ticket => ticket.AssigneeId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
 
         builder.HasMany(ticket => ticket.History).WithOne()
             .HasForeignKey(entry => entry.TicketId).IsRequired().OnDelete(DeleteBehavior.NoAction);

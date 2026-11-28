@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Storage;
 using OrlaDesk.Domain.Tickets;
+using OrlaDesk.Infrastructure.Identity;
 using OrlaDesk.Infrastructure.Persistence;
 
 namespace OrlaDesk.IntegrationTests.Persistence;
@@ -32,7 +33,6 @@ public sealed class RelationalModelTests
         Assert.Equal("uniqueidentifier", key.GetColumnType());
         Assert.False(key.IsNullable);
         Assert.Equal(ValueGenerated.Never, key.ValueGenerated);
-        Assert.Equal(3, db.Model.GetEntityTypes().Count());
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public sealed class RelationalModelTests
     [InlineData(typeof(Ticket), nameof(Ticket.RequesterId), false)]
     [InlineData(typeof(Ticket), nameof(Ticket.AssigneeId), true)]
     [InlineData(typeof(TicketComment), nameof(TicketComment.AuthorId), false)]
-    public void UserIdsAreGuidColumnsWithoutIdentityForeignKeys(Type clrType, string name, bool nullable)
+    public void UserIdsReferenceIdentityWithoutCascadeDelete(Type clrType, string name, bool nullable)
     {
         using var db = CreateContext();
         var entity = db.Model.FindEntityType(clrType)!;
@@ -77,7 +77,10 @@ public sealed class RelationalModelTests
 
         Assert.Equal("uniqueidentifier", property.GetColumnType());
         Assert.Equal(nullable, property.IsNullable);
-        Assert.DoesNotContain(entity.GetForeignKeys(), key => key.Properties.Contains(property));
+        var foreignKey = Assert.Single(entity.GetForeignKeys(), key => key.Properties.Contains(property));
+        Assert.Equal(typeof(ApplicationUser), foreignKey.PrincipalEntityType.ClrType);
+        Assert.Equal(!nullable, foreignKey.IsRequired);
+        Assert.Equal(DeleteBehavior.NoAction, foreignKey.DeleteBehavior);
     }
 
     [Theory]
@@ -102,7 +105,7 @@ public sealed class RelationalModelTests
         using var db = CreateContext();
         var ticket = db.Model.FindEntityType(typeof(Ticket))!;
         var dependent = db.Model.FindEntityType(dependentType)!;
-        var foreignKey = Assert.Single(dependent.GetForeignKeys());
+        var foreignKey = Assert.Single(dependent.GetForeignKeys(), key => key.PrincipalEntityType == ticket);
 
         Assert.Same(ticket, foreignKey.PrincipalEntityType);
         Assert.Same(ticket.FindPrimaryKey(), foreignKey.PrincipalKey);
@@ -133,7 +136,7 @@ public sealed class RelationalModelTests
         Assert.Equal("bigint", history.FindProperty(nameof(TicketHistoryEntry.Sequence))!.GetColumnType());
         Assert.True(historyIndex.IsUnique);
         Assert.Equal(new[] { "TicketId", "Sequence" }, historyIndex.Properties.Select(property => property.Name));
-        Assert.Equal("TicketId", Assert.Single(Assert.Single(comment.GetIndexes()).Properties).Name);
+        Assert.Single(comment.GetIndexes(), index => index.Properties is [{ Name: nameof(TicketComment.TicketId) }]);
 
         var query = db.TicketHistoryEntries.Where(entry => entry.TicketId == TicketId)
             .OrderBy(entry => entry.Sequence).ToQueryString();
@@ -165,7 +168,9 @@ public sealed class RelationalModelTests
         Assert.Contains("[RowVersion] rowversion NOT NULL", script);
         Assert.Contains("ON [dbo].[TicketHistoryEntries] ([TicketId], [Sequence])", script);
         Assert.Contains("CREATE UNIQUE INDEX", script);
-        Assert.DoesNotContain("ON DELETE CASCADE", script);
+        Assert.DoesNotContain(script.Split('\n'), line =>
+            line.Contains("CONSTRAINT [FK_Ticket", StringComparison.Ordinal)
+            && line.Contains("ON DELETE CASCADE", StringComparison.Ordinal));
         Assert.Contains("CONSTRAINT [CK_Tickets_Status] CHECK ([Status] IN (0, 1, 2, 3))", script);
         Assert.Contains("CONSTRAINT [CK_Tickets_Priority] CHECK ([Priority] IN (0, 1, 2, 3))", script);
         Assert.Contains("CONSTRAINT [CK_Tickets_LastHistorySequence] CHECK ([LastHistorySequence] >= 0)", script);

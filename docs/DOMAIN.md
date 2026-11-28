@@ -10,7 +10,7 @@ O domínio de chamados está em `OrlaDesk.Domain.Tickets` e usa apenas tipos da 
 | `TicketComment` | Identificador do chamado, identificador do autor, conteúdo e data de criação. É imutável e já valida seus dados na criação. A vinculação ao fluxo de comentários fica para uma etapa posterior. |
 | `TicketHistoryEntry` | Identificador do chamado, sequência por chamado, estado anterior, novo estado e data da transição. É imutável e é criado pelo chamado a cada mudança de estado aceita. A coleção pública de histórico é somente leitura e ordenada pela sequência. |
 
-Cada entidade gera seu próprio `Guid`. Os identificadores de usuários também são `Guid` e são fornecidos por quem chama o domínio. `Guid.Empty` é inválido inclusive para o responsável quando informado. A ausência de responsável é representada por `null`. A integração com identidade deverá definir como fornecer essas chaves e verificar a existência dos usuários.
+Cada entidade gera seu próprio `Guid`. Os identificadores de usuários também são `Guid` e são fornecidos por quem chama o domínio. `Guid.Empty` é inválido inclusive para o responsável quando informado. A ausência de responsável é representada por `null`. As FKs verificam a existência dos usuários na persistência. A aplicação deverá obter as chaves da identidade autenticada ou de uma seleção autorizada, conforme o caso de uso. [Identidade e segurança](IDENTITY.md)
 
 Título, descrição e comentário são obrigatórios. Valores nulos, vazios ou formados apenas por espaços em branco são rejeitados. O texto é preservado como fornecido e os limites inclusive são 5 a 150 para o título, 10 a 4000 para a descrição e 1 a 2000 para o comentário. A contagem usa unidades UTF-16, conforme `string.Length` do .NET.
 

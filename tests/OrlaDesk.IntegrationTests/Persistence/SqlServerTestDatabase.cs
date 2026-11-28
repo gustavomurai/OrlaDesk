@@ -55,14 +55,14 @@ internal sealed class SqlServerTestDatabase : IAsyncDisposable
 
     internal string Name { get; }
 
-    internal static async Task<SqlServerTestDatabase> CreateAsync(ITestOutputHelper output)
+    internal static async Task<SqlServerTestDatabase> CreateAsync(ITestOutputHelper output, string? targetMigration = null)
     {
         var database = new SqlServerTestDatabase(output);
         try
         {
             await database.CreateAndConfigureAsync();
             await using var context = database.CreateContext();
-            await context.Database.MigrateAsync();
+            await context.Database.MigrateAsync(targetMigration);
             return database;
         }
         catch
