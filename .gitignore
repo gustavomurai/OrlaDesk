@@ -1,0 +1,60 @@
+# Artefatos de compilação, testes e publicação do .NET
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+artifacts/
+publish/
+*.trx
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+*.nupkg
+*.snupkg
+
+# Dependências, builds e caches do frontend
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Configurações locais do editor e da IDE
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+*.user
+*.suo
+*.rsuser
+
+# Configurações locais e segredos
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+.npmrc.local
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Arquivos locais do SQL Server
+*.mdf
+*.ndf
+*.ldf
+*.bak
+
+# Logs, temporários e arquivos do sistema
+*.log
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
