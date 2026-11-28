@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Desenvolver uma aplicação full stack de atendimento e gestão de SLA para pequenas empresas, com dados fictícios. O projeto é uma demonstração de portfólio voltada a vagas brasileiras de estágio, trainee e desenvolvimento inicial em C#/.NET.
+Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e gestão de SLA para pequenas empresas, com dados fictícios. O portfólio deve evidenciar decisões de produto e engenharia em fluxos completos de atendimento e SLA, com foco em vagas brasileiras de estágio, trainee e desenvolvimento inicial em C#/.NET.
 
 ## Stack e arquitetura
 
@@ -22,19 +22,26 @@ Desenvolver uma aplicação full stack de atendimento e gestão de SLA para pequ
 | Fluxo de atendimento | O sistema oferece os estados **aberto**, **em atendimento**, **aguardando cliente** e **resolvido**. O servidor aceita somente transições previstas pelas regras definidas para o MVP. |
 | SLA | O cálculo aplica as regras de cada prioridade e o calendário de expediente. Os testes cobrem fim de expediente, finais de semana e pausa e retomada da contagem. |
 | Consulta e indicadores | A listagem oferece pesquisa, filtros e paginação. O dashboard apresenta indicadores calculados a partir dos dados fictícios da demonstração. |
-| Interface | Os fluxos do MVP podem ser usados em telas pequenas e grandes, com navegação por teclado, foco visível e campos rotulados. |
+| Interface | Os fluxos do MVP seguem o design system e funcionam em telas pequenas e grandes. A revisão de acessibilidade usa WCAG 2.2 AA como referência e inclui navegação por teclado, foco visível, rótulos e contraste. |
 | Qualidade e entrega | Os testes unitários e de integração com banco relacional cobrem os fluxos críticos. O GitHub Actions executa as verificações definidas para o projeto. A documentação OpenAPI/Swagger descreve a API e o README permite reproduzir a demonstração com dados fictícios. |
+
+## Planejamento de design e avaliação de ferramentas
+
+- Antes da implementação visual, planejar os fluxos principais, a identidade visual e um design system próprio com tipografia, cores, espaçamento, iconografia, componentes, estados de interação e comportamento responsivo.
+- Documentar essas definições conforme forem validadas. Revisar os fluxos críticos quanto à usabilidade, consistência visual e acessibilidade e registrar as evidências das verificações.
+- Avaliar, apenas conforme a necessidade e segundo os critérios do `AGENTS.md`, os candidatos shadcn/ui, Radix UI, Lucide, TanStack Query, TanStack Table, React Hook Form, Zod, Recharts, Playwright, axe-core e Lighthouse. A adoção e a instalação dependem de avaliação posterior.
 
 ## Fases de implementação
 
 1. **Tarefa 001 — Base documental.** Estabelecer diretrizes, plano, registro de progresso, apresentação e regras de exclusão do Git.
-2. **Fundação técnica.** Estruturar a solução .NET em camadas e preparar a configuração local do banco, os projetos de teste e a base do frontend.
+2. **Fundação técnica.** Estruturar a solução .NET em camadas e preparar a configuração local do banco, os projetos de teste e a base do frontend. Incluir `.editorconfig` e `.gitattributes` para padronizar estilo, codificação e tratamento de finais de linha.
 3. **Identidade e fluxo de chamados.** Implementar autenticação, permissões, cadastro, chamados, comentários, atribuição, transições e histórico.
 4. **SLA e consultas.** Implementar a contagem em horário útil, pausa e retomada, pesquisa, filtros, paginação e indicadores.
 5. **Interface e entrega do MVP.** Integrar os fluxos no frontend, verificar responsividade e acessibilidade, consolidar os testes e o GitHub Actions e documentar a API e a demonstração.
 
 ## Decisões pendentes
 
+- Definir as convenções do repositório, os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
 - Definir a matriz de permissões e visibilidade dos chamados e o fluxo de cadastro e provisionamento de perfis.
 - Escolher como o frontend manterá a sessão autenticada e como será servido em relação à API.
 - Definir as transições permitidas e os eventos que devem aparecer no histórico.
