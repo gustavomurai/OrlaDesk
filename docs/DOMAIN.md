@@ -8,7 +8,7 @@ O domínio de chamados está em `OrlaDesk.Domain.Tickets` e usa apenas tipos da 
 | --- | --- |
 | `Ticket` | Título, descrição, prioridade, identificador do solicitante e identificador opcional do responsável. Nasce em `Open`, com histórico vazio e a data de atualização igual à de criação. O estado só muda por `ChangeStatus`. |
 | `TicketComment` | Identificador do chamado, identificador do autor, conteúdo e data de criação. É imutável e já valida seus dados na criação. A vinculação ao fluxo de comentários fica para uma etapa posterior. |
-| `TicketHistoryEntry` | Identificador do chamado, estado anterior, novo estado e data da transição. É imutável e é criado pelo chamado a cada mudança de estado aceita. A coleção de histórico é somente leitura para quem consome o domínio. |
+| `TicketHistoryEntry` | Identificador do chamado, sequência por chamado, estado anterior, novo estado e data da transição. É imutável e é criado pelo chamado a cada mudança de estado aceita. A coleção pública de histórico é somente leitura e ordenada pela sequência. |
 
 Cada entidade gera seu próprio `Guid`. Os identificadores de usuários também são `Guid` e são fornecidos por quem chama o domínio. `Guid.Empty` é inválido inclusive para o responsável quando informado. A ausência de responsável é representada por `null`. A integração com identidade deverá definir como fornecer essas chaves e verificar a existência dos usuários.
 
@@ -27,11 +27,11 @@ As prioridades são `Low`, `Medium`, `High` e `Critical`. Valores fora das enume
 
 Repetir o estado atual é inválido em todo o fluxo. Uma transição aceita altera o estado e a data de atualização e acrescenta uma entrada ao histórico. Falhas de validação preservam estado, datas e histórico.
 
-As operações recebem um `DateTimeOffset` explícito e armazenam as datas em UTC. Uma transição pode compartilhar o instante da última atualização, mas deve ser posterior ou igual a ela. Em memória, a ordem de inserção do histórico preserva a sequência de transições ocorridas no mesmo instante.
+As operações recebem um `DateTimeOffset` explícito e armazenam as datas em UTC. Uma transição pode compartilhar o instante da última atualização, mas deve ser posterior ou igual a ela. O chamado atribui a próxima sequência apenas às transições aceitas, preservando a ordem mesmo com horários iguais. O contador de sequência e as entradas têm mapeamento relacional. [Persistência relacional](PERSISTENCE.md)
 
 ## Decisões pendentes
 
 - Definir quem pode atribuir, comentar e mover chamados, além das regras de visibilidade.
 - Integrar comentários ao fluxo de chamados e definir os autores e demais eventos de histórico, incluindo abertura e atribuição.
-- Definir a persistência do chamado com o histórico na mesma transação, incluindo concorrência e ordenação de eventos com o mesmo instante.
+- Definir como os casos de uso respondem a conflitos de concorrência e verificar a atomicidade e a ordenação em SQL Server real.
 - Definir prazos, calendário e regras de cálculo de SLA para as quatro prioridades.

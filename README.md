@@ -26,6 +26,8 @@ A solução `OrlaDesk.slnx` usa o SDK .NET 10.0.404 ou um patch compatível. Par
 
 Para consultar o documento OpenAPI inicial, execute `dotnet run --project src/OrlaDesk.Api --launch-profile http` e abra `http://localhost:5080/openapi/v1.json`. O documento ainda não contém operações de negócio.
 
+O contexto EF Core usa a chave `ConnectionStrings:OrlaDesk`. Para configurar no ambiente do processo, use `ConnectionStrings__OrlaDesk`. A API pode iniciar sem a chave e o contexto exige um valor quando for solicitado. [Persistência e configuração](docs/PERSISTENCE.md)
+
 - [Plano, escopo e critérios de aceitação](PLAN.md)
 - [Progresso e ambiente de desenvolvimento](PROGRESS.md)
 - [Diretrizes de desenvolvimento](AGENTS.md)

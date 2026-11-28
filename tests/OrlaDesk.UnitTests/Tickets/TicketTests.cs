@@ -216,6 +216,23 @@ public sealed class TicketTests
         Assert.Same(entry, Assert.Single(ticket.History));
     }
 
+    [Fact]
+    public void HistorySequenceIsPerTicketAndAdvancesOnlyForAcceptedTransitions()
+    {
+        var ticket = CreateTicket();
+        var anotherTicket = CreateTicket();
+        ticket.ChangeStatus(TicketStatus.InProgress, OpenedAt);
+        Assert.Throws<InvalidOperationException>(() => ticket.ChangeStatus(TicketStatus.InProgress, OpenedAt));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => ticket.ChangeStatus(TicketStatus.WaitingForCustomer, OpenedAt.AddTicks(-1)));
+        anotherTicket.ChangeStatus(TicketStatus.InProgress, OpenedAt);
+        ticket.ChangeStatus(TicketStatus.WaitingForCustomer, OpenedAt);
+        ticket.ChangeStatus(TicketStatus.InProgress, OpenedAt);
+
+        Assert.Equal(new long[] { 1, 2, 3 }, ticket.History.Select(entry => entry.Sequence));
+        Assert.Equal(1L, Assert.Single(anotherTicket.History).Sequence);
+    }
+
     private static Ticket CreateTicket(
         string title = "  Falha ao entrar  ",
         string description = "Falha na tela de acesso da demonstração.",

@@ -2,7 +2,15 @@ namespace OrlaDesk.Domain.Tickets;
 
 public sealed class Ticket
 {
+    public const int TitleMaxLength = 150;
+    public const int DescriptionMaxLength = 4000;
+
     private readonly List<TicketHistoryEntry> _history = [];
+    private long _lastHistorySequence;
+
+    private Ticket()
+    {
+    }
 
     public Ticket(
         string title,
@@ -12,8 +20,8 @@ public sealed class Ticket
         DateTimeOffset createdAt,
         Guid? assigneeId = null)
     {
-        TicketText.Validate(title, 5, 150, nameof(title));
-        TicketText.Validate(description, 10, 4000, nameof(description));
+        TicketText.Validate(title, 5, TitleMaxLength, nameof(title));
+        TicketText.Validate(description, 10, DescriptionMaxLength, nameof(description));
         ArgumentOutOfRangeException.ThrowIfEqual(requesterId, Guid.Empty);
         if (assigneeId == Guid.Empty)
         {
@@ -34,19 +42,18 @@ public sealed class Ticket
         Status = TicketStatus.Open;
         CreatedAt = createdAt.ToUniversalTime();
         UpdatedAt = CreatedAt;
-        History = _history.AsReadOnly();
     }
 
-    public Guid Id { get; }
-    public string Title { get; }
-    public string Description { get; }
-    public TicketPriority Priority { get; }
-    public Guid RequesterId { get; }
-    public Guid? AssigneeId { get; }
+    public Guid Id { get; private set; }
+    public string Title { get; private set; } = null!;
+    public string Description { get; private set; } = null!;
+    public TicketPriority Priority { get; private set; }
+    public Guid RequesterId { get; private set; }
+    public Guid? AssigneeId { get; private set; }
     public TicketStatus Status { get; private set; }
-    public DateTimeOffset CreatedAt { get; }
+    public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
-    public IReadOnlyList<TicketHistoryEntry> History { get; }
+    public IReadOnlyList<TicketHistoryEntry> History => _history.OrderBy(entry => entry.Sequence).ToList().AsReadOnly();
 
     public void ChangeStatus(TicketStatus nextStatus, DateTimeOffset changedAt)
     {
@@ -74,7 +81,9 @@ public sealed class Ticket
             throw new ArgumentOutOfRangeException(nameof(changedAt), "A status change cannot predate the last update.");
         }
 
-        _history.Add(new TicketHistoryEntry(Id, Status, nextStatus, changedAtUtc));
+        var sequence = checked(_lastHistorySequence + 1);
+        _history.Add(new TicketHistoryEntry(Id, sequence, Status, nextStatus, changedAtUtc));
+        _lastHistorySequence = sequence;
         Status = nextStatus;
         UpdatedAt = changedAtUtc;
     }

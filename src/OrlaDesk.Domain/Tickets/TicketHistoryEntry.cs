@@ -2,18 +2,25 @@ namespace OrlaDesk.Domain.Tickets;
 
 public sealed class TicketHistoryEntry
 {
-    internal TicketHistoryEntry(Guid ticketId, TicketStatus previousStatus, TicketStatus newStatus, DateTimeOffset changedAt)
+    private TicketHistoryEntry()
+    {
+    }
+
+    internal TicketHistoryEntry(
+        Guid ticketId, long sequence, TicketStatus previousStatus, TicketStatus newStatus, DateTimeOffset changedAt)
     {
         Id = Guid.NewGuid();
         TicketId = ticketId;
+        Sequence = sequence;
         PreviousStatus = previousStatus;
         NewStatus = newStatus;
         ChangedAt = changedAt;
     }
 
-    public Guid Id { get; }
-    public Guid TicketId { get; }
-    public TicketStatus PreviousStatus { get; }
-    public TicketStatus NewStatus { get; }
-    public DateTimeOffset ChangedAt { get; }
+    public Guid Id { get; private set; }
+    public Guid TicketId { get; private set; }
+    public long Sequence { get; private set; }
+    public TicketStatus PreviousStatus { get; private set; }
+    public TicketStatus NewStatus { get; private set; }
+    public DateTimeOffset ChangedAt { get; private set; }
 }

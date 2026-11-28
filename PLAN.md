@@ -47,18 +47,23 @@ Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e 
 
 ## Decisões do domínio de chamados
 
-- A etapa 13 foi implementada na Tarefa 004 e aguarda revisão independente e commit. O chamado centraliza o fluxo de estados, com `Resolved` como estado terminal, e registra transições aceitas em seu histórico. Os limites, as prioridades e a matriz de transições estão em [Domínio de chamados](docs/DOMAIN.md).
+- A etapa 13 da Tarefa 004 foi revisada, aprovada e publicada no commit `1305bdc`. O chamado centraliza o fluxo de estados, com `Resolved` como estado terminal, e registra transições aceitas em seu histórico. Os limites, as prioridades e a matriz de transições estão em [Domínio de chamados](docs/DOMAIN.md).
 - As entidades e as referências a usuários usam `Guid`. Datas são fornecidas explicitamente em `DateTimeOffset` e armazenadas em UTC.
+
+## Decisões da persistência relacional
+
+- A etapa 14 foi implementada na Tarefa 005 e aguarda revisão independente e commit. O EF Core 10.0.15 mapeia o domínio para SQL Server na infraestrutura. A sequência por chamado ordena o histórico e `rowversion` protege contra atualizações concorrentes. [Persistência relacional](docs/PERSISTENCE.md)
+- As FKs de usuários ficam para a etapa 16, com ASP.NET Core Identity. Os futuros testes físicos usarão SQL Server real com banco descartável isolado por execução.
 
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
 - Definir a matriz de permissões e visibilidade dos chamados e o fluxo de cadastro e provisionamento de perfis.
 - Escolher como o frontend manterá a sessão autenticada e como será servido em relação à API.
-- Definir os demais eventos e os autores que devem aparecer no histórico, além da ordenação dos registros com o mesmo instante quando forem persistidos.
+- Definir os demais eventos e os autores que devem aparecer no histórico e o tratamento de conflitos de gravação nos casos de uso.
 - Definir prazos por prioridade, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.
 - Definir campos de pesquisa, filtros e indicadores do dashboard.
-- Definir como preparar e isolar o banco relacional dos testes locais e do GitHub Actions e como carregar os dados fictícios da demonstração.
+- Implementar o fixture de SQL Server isolado para os testes locais e do GitHub Actions e definir como carregar os dados fictícios da demonstração.
 
 ## Melhorias posteriores
 

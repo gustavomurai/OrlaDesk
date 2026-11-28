@@ -9,7 +9,8 @@
 ## Dia 2 — 28/11/2026
 
 - A etapa 10, **Definições técnicas iniciais**, já estava concluída no início do dia. As etapas 11 e 12 da fundação .NET foram revisadas e aprovadas. O desenvolvedor confirmou a publicação do terceiro commit, `4be50bd`. Antes da Tarefa 004, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
-- O roadmap geral tem **12 de 50 etapas concluídas (24%)**. A Tarefa 004 implementou a etapa 13, **Modelagem do domínio**, que aguarda revisão independente e commit para entrar na contagem.
+- A etapa 13, **Modelagem do domínio**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quarto commit, `1305bdc`. Antes da Tarefa 005, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
+- O roadmap geral tem **13 de 50 etapas concluídas (26%)**. A Tarefa 005 implementou a etapa 14, **Entity Framework Core e SQL Server**, que aguarda revisão independente e commit para entrar na contagem.
 - O domínio de chamados reúne `Ticket`, `TicketComment` e `TicketHistoryEntry`, com testes unitários de comportamento. As regras e as decisões pendentes estão em [Domínio de chamados](docs/DOMAIN.md).
 
 ## Ambiente confirmado pelo desenvolvedor
@@ -45,7 +46,15 @@
 - A revisão conferiu os limites de texto, a matriz completa de estados, a imutabilidade das entradas de histórico, o acesso somente leitura à coleção e a preservação do chamado após falhas. O projeto de domínio continua usando apenas a biblioteca padrão do .NET.
 - `git diff --check` passou e `git status --short` mostrou apenas as alterações da tarefa.
 
+## Verificações da Tarefa 005
+
+- `dotnet restore OrlaDesk.slnx` concluiu pelo NuGet.org após a liberação de rede para a restauração. A tentativa inicial retornou `NU1301` no ambiente restrito. Os pacotes EF Core resolvidos usam 10.0.15.
+- `dotnet build OrlaDesk.slnx --no-restore` compilou os seis projetos com zero avisos e zero erros.
+- `dotnet test OrlaDesk.slnx --no-build` aprovou **47 testes de domínio e 27 verificações de configuração relacional**, com zero reprovações e zero ignorados. O provedor SQL Server construiu o modelo, gerou SQL e DDL sem executá-los e materializou valores fictícios, preservando os IDs e a ordem do histórico. Nenhum teste físico foi executado.
+- `dotnet list OrlaDesk.slnx package --vulnerable --include-transitive` concluiu sem vulnerabilidades reportadas nos seis projetos pelas fontes consultadas, incluindo o NuGet.org.
+- `git diff --check` passou e `git status --short` mostrou apenas as alterações da tarefa.
+
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- Revisar a modelagem do domínio de forma independente e registrar o commit antes de avançar. As decisões pendentes de comentários, histórico e SLA estão mapeadas na documentação de domínio.
+- Revisar a fundação relacional de forma independente e registrar o commit antes de avançar. A validação física em SQL Server real, o tratamento de conflitos e as FKs de identidade ficam para as etapas correspondentes.
