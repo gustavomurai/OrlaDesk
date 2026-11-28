@@ -41,17 +41,22 @@ Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e 
 
 ## Decisões da fundação .NET
 
-- As etapas 11 e 12 foram implementadas na Tarefa 003 e aguardam revisão independente e commit. A solução `OrlaDesk.slnx` reúne quatro projetos de produção e dois projetos de teste, todos em `net10.0`. As responsabilidades e as referências estão em [Arquitetura](docs/ARCHITECTURE.md).
+- As etapas 11 e 12 da Tarefa 003 foram revisadas, aprovadas e publicadas no commit `4be50bd`. A solução `OrlaDesk.slnx` reúne quatro projetos de produção e dois projetos de teste, todos em `net10.0`. As responsabilidades e as referências estão em [Arquitetura](docs/ARCHITECTURE.md).
 - O `global.json` define o SDK 10.0.404 com `latestPatch` para aceitar patches estáveis compatíveis da faixa 10.0.4xx. A API usa Controllers e publica o documento OpenAPI somente em desenvolvimento. A interface interativa fica para uma etapa posterior.
 - A convenção inicial usa UTF-8 e LF, com CRLF para scripts `.bat` e `.cmd` na árvore de trabalho. A indentação é de quatro espaços para C# e PowerShell e de dois espaços nos demais arquivos de texto.
+
+## Decisões do domínio de chamados
+
+- A etapa 13 foi implementada na Tarefa 004 e aguarda revisão independente e commit. O chamado centraliza o fluxo de estados, com `Resolved` como estado terminal, e registra transições aceitas em seu histórico. Os limites, as prioridades e a matriz de transições estão em [Domínio de chamados](docs/DOMAIN.md).
+- As entidades e as referências a usuários usam `Guid`. Datas são fornecidas explicitamente em `DateTimeOffset` e armazenadas em UTC.
 
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
 - Definir a matriz de permissões e visibilidade dos chamados e o fluxo de cadastro e provisionamento de perfis.
 - Escolher como o frontend manterá a sessão autenticada e como será servido em relação à API.
-- Definir as transições permitidas e os eventos que devem aparecer no histórico.
-- Definir níveis de prioridade, prazos, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.
+- Definir os demais eventos e os autores que devem aparecer no histórico, além da ordenação dos registros com o mesmo instante quando forem persistidos.
+- Definir prazos por prioridade, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.
 - Definir campos de pesquisa, filtros e indicadores do dashboard.
 - Definir como preparar e isolar o banco relacional dos testes locais e do GitHub Actions e como carregar os dados fictícios da demonstração.
 

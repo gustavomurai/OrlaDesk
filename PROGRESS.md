@@ -8,9 +8,9 @@
 
 ## Dia 2 — 28/11/2026
 
-- O roadmap geral tem **10 de 50 etapas concluídas (20%)**. A etapa 10, **Definições técnicas iniciais**, já estava concluída no início do dia.
-- A Tarefa 003 implementou as etapas 11 e 12 da fundação .NET. As duas etapas aguardam revisão independente e commit antes de entrar na contagem de concluídas.
-- A estrutura e as referências estão descritas em [Arquitetura](docs/ARCHITECTURE.md). Os projetos de teste estão configurados com xUnit e VSTest. Os testes de comportamento serão adicionados junto às regras e aos fluxos correspondentes.
+- A etapa 10, **Definições técnicas iniciais**, já estava concluída no início do dia. As etapas 11 e 12 da fundação .NET foram revisadas e aprovadas. O desenvolvedor confirmou a publicação do terceiro commit, `4be50bd`. Antes da Tarefa 004, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
+- O roadmap geral tem **12 de 50 etapas concluídas (24%)**. A Tarefa 004 implementou a etapa 13, **Modelagem do domínio**, que aguarda revisão independente e commit para entrar na contagem.
+- O domínio de chamados reúne `Ticket`, `TicketComment` e `TicketHistoryEntry`, com testes unitários de comportamento. As regras e as decisões pendentes estão em [Domínio de chamados](docs/DOMAIN.md).
 
 ## Ambiente confirmado pelo desenvolvedor
 
@@ -38,7 +38,14 @@
 - Em uma verificação HTTP local, `/openapi/v1.json` retornou 200 com OpenAPI 3.1.1 e zero operações em `Development` e 404 em `Production`. A sondagem usou HTTP e emitiu um aviso de porta HTTPS indefinida. O provedor de eventos do Windows foi desativado apenas para os processos da sondagem, pois o ambiente restringia o acesso ao log.
 - `git diff --check` terminou sem problemas de espaços em branco e `git status --short` mostrou somente as alterações previstas da tarefa.
 
+## Verificações da Tarefa 004
+
+- `dotnet build OrlaDesk.slnx --no-restore` compilou os seis projetos com zero avisos e zero erros.
+- `dotnet test OrlaDesk.slnx --no-build` executou **46 casos unitários, com 46 aprovados, 0 reprovados e 0 ignorados**. O projeto de integração ainda não contém casos de teste.
+- A revisão conferiu os limites de texto, a matriz completa de estados, a imutabilidade das entradas de histórico, o acesso somente leitura à coleção e a preservação do chamado após falhas. O projeto de domínio continua usando apenas a biblioteca padrão do .NET.
+- `git diff --check` passou e `git status --short` mostrou apenas as alterações da tarefa.
+
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- Revisar a fundação de forma independente e registrar o commit antes de avançar. A configuração local do SQL Server, a estratégia de testes relacionais e a base do frontend seguem no planejamento.
+- Revisar a modelagem do domínio de forma independente e registrar o commit antes de avançar. As decisões pendentes de comentários, histórico e SLA estão mapeadas na documentação de domínio.

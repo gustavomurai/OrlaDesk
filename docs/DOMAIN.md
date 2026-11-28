@@ -1,0 +1,37 @@
+# Domínio de chamados do OrlaDesk
+
+O domínio de chamados está em `OrlaDesk.Domain.Tickets` e usa apenas tipos da biblioteca padrão do .NET. A aplicação poderá coordenar permissões, consultas e persistência em torno das regras deste núcleo.
+
+## Entidades e invariantes
+
+| Entidade | Dados e regras |
+| --- | --- |
+| `Ticket` | Título, descrição, prioridade, identificador do solicitante e identificador opcional do responsável. Nasce em `Open`, com histórico vazio e a data de atualização igual à de criação. O estado só muda por `ChangeStatus`. |
+| `TicketComment` | Identificador do chamado, identificador do autor, conteúdo e data de criação. É imutável e já valida seus dados na criação. A vinculação ao fluxo de comentários fica para uma etapa posterior. |
+| `TicketHistoryEntry` | Identificador do chamado, estado anterior, novo estado e data da transição. É imutável e é criado pelo chamado a cada mudança de estado aceita. A coleção de histórico é somente leitura para quem consome o domínio. |
+
+Cada entidade gera seu próprio `Guid`. Os identificadores de usuários também são `Guid` e são fornecidos por quem chama o domínio. `Guid.Empty` é inválido inclusive para o responsável quando informado. A ausência de responsável é representada por `null`. A integração com identidade deverá definir como fornecer essas chaves e verificar a existência dos usuários.
+
+Título, descrição e comentário são obrigatórios. Valores nulos, vazios ou formados apenas por espaços em branco são rejeitados. O texto é preservado como fornecido e os limites inclusive são 5 a 150 para o título, 10 a 4000 para a descrição e 1 a 2000 para o comentário. A contagem usa unidades UTF-16, conforme `string.Length` do .NET.
+
+As prioridades são `Low`, `Medium`, `High` e `Critical`. Valores fora das enumerações são rejeitados. O domínio usa exceções de argumento para dados inválidos e `InvalidOperationException` para transições proibidas.
+
+## Transições
+
+| Estado atual | Próximos estados permitidos |
+| --- | --- |
+| `Open` | `InProgress` |
+| `InProgress` | `WaitingForCustomer`, `Resolved` |
+| `WaitingForCustomer` | `InProgress` |
+| `Resolved` | Nenhum. Estado terminal no MVP. |
+
+Repetir o estado atual é inválido em todo o fluxo. Uma transição aceita altera o estado e a data de atualização e acrescenta uma entrada ao histórico. Falhas de validação preservam estado, datas e histórico.
+
+As operações recebem um `DateTimeOffset` explícito e armazenam as datas em UTC. Uma transição pode compartilhar o instante da última atualização, mas deve ser posterior ou igual a ela. Em memória, a ordem de inserção do histórico preserva a sequência de transições ocorridas no mesmo instante.
+
+## Decisões pendentes
+
+- Definir quem pode atribuir, comentar e mover chamados, além das regras de visibilidade.
+- Integrar comentários ao fluxo de chamados e definir os autores e demais eventos de histórico, incluindo abertura e atribuição.
+- Definir a persistência do chamado com o histórico na mesma transação, incluindo concorrência e ordenação de eventos com o mesmo instante.
+- Definir prazos, calendário e regras de cálculo de SLA para as quatro prioridades.
