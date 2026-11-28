@@ -16,6 +16,8 @@ Título, descrição e comentário são obrigatórios. Valores nulos, vazios ou 
 
 As prioridades são `Low`, `Medium`, `High` e `Critical`. Valores fora das enumerações são rejeitados. O domínio usa exceções de argumento para dados inválidos e `InvalidOperationException` para transições proibidas.
 
+Os estados e as prioridades têm valores numéricos explícitos de 0 a 3 na ordem definida no domínio. Esses valores são parte do contrato de persistência.
+
 ## Transições
 
 | Estado atual | Próximos estados permitidos |
@@ -33,5 +35,5 @@ As operações recebem um `DateTimeOffset` explícito e armazenam as datas em UT
 
 - Definir quem pode atribuir, comentar e mover chamados, além das regras de visibilidade.
 - Integrar comentários ao fluxo de chamados e definir os autores e demais eventos de histórico, incluindo abertura e atribuição.
-- Definir como os casos de uso respondem a conflitos de concorrência e verificar a atomicidade e a ordenação em SQL Server real.
+- Definir como os casos de uso respondem a conflitos de concorrência. A atomicidade e a ordenação foram exercitadas em SQL Server real. [Persistência relacional](PERSISTENCE.md)
 - Definir prazos, calendário e regras de cálculo de SLA para as quatro prioridades.

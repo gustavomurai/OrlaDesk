@@ -28,6 +28,8 @@ Para consultar o documento OpenAPI inicial, execute `dotnet run --project src/Or
 
 O contexto EF Core usa a chave `ConnectionStrings:OrlaDesk`. Para configurar no ambiente do processo, use `ConnectionStrings__OrlaDesk`. A API pode iniciar sem a chave e o contexto exige um valor quando for solicitado. [Persistência e configuração](docs/PERSISTENCE.md)
 
+A ferramenta de migrations é local. Execute `dotnet tool restore` para restaurá-la. Os testes físicos usam uma conexão exclusiva e bancos descartáveis por caso. [Migration inicial e execução dos testes](docs/PERSISTENCE.md)
+
 - [Plano, escopo e critérios de aceitação](PLAN.md)
 - [Progresso e ambiente de desenvolvimento](PROGRESS.md)
 - [Diretrizes de desenvolvimento](AGENTS.md)

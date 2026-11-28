@@ -166,6 +166,12 @@ public sealed class RelationalModelTests
         Assert.Contains("ON [dbo].[TicketHistoryEntries] ([TicketId], [Sequence])", script);
         Assert.Contains("CREATE UNIQUE INDEX", script);
         Assert.DoesNotContain("ON DELETE CASCADE", script);
+        Assert.Contains("CONSTRAINT [CK_Tickets_Status] CHECK ([Status] IN (0, 1, 2, 3))", script);
+        Assert.Contains("CONSTRAINT [CK_Tickets_Priority] CHECK ([Priority] IN (0, 1, 2, 3))", script);
+        Assert.Contains("CONSTRAINT [CK_Tickets_LastHistorySequence] CHECK ([LastHistorySequence] >= 0)", script);
+        Assert.Contains("CONSTRAINT [CK_Tickets_Chronology] CHECK ([UpdatedAt] >= [CreatedAt])", script);
+        Assert.Contains("CONSTRAINT [CK_TicketHistoryEntries_Sequence] CHECK ([Sequence] > 0)", script);
+        Assert.Contains("DATEPART(TZOFFSET, [ChangedAt]) = 0", script);
     }
 
     [Fact]

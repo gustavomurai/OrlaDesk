@@ -8,7 +8,13 @@ internal sealed class TicketHistoryEntryConfiguration : IEntityTypeConfiguration
 {
     public void Configure(EntityTypeBuilder<TicketHistoryEntry> builder)
     {
-        builder.ToTable("TicketHistoryEntries", "dbo");
+        builder.ToTable("TicketHistoryEntries", "dbo", table =>
+        {
+            table.HasCheckConstraint("CK_TicketHistoryEntries_PreviousStatus", "[PreviousStatus] IN (0, 1, 2, 3)");
+            table.HasCheckConstraint("CK_TicketHistoryEntries_NewStatus", "[NewStatus] IN (0, 1, 2, 3)");
+            table.HasCheckConstraint("CK_TicketHistoryEntries_Sequence", "[Sequence] > 0");
+            table.HasCheckConstraint("CK_TicketHistoryEntries_Utc", "DATEPART(TZOFFSET, [ChangedAt]) = 0");
+        });
         builder.HasKey(entry => entry.Id);
         builder.Property(entry => entry.Id).HasColumnType("uniqueidentifier").ValueGeneratedNever();
 

@@ -8,7 +8,8 @@ internal sealed class TicketCommentConfiguration : IEntityTypeConfiguration<Tick
 {
     public void Configure(EntityTypeBuilder<TicketComment> builder)
     {
-        builder.ToTable("TicketComments", "dbo");
+        builder.ToTable("TicketComments", "dbo", table =>
+            table.HasCheckConstraint("CK_TicketComments_Utc", "DATEPART(TZOFFSET, [CreatedAt]) = 0"));
         builder.HasKey(comment => comment.Id);
         builder.Property(comment => comment.Id).HasColumnType("uniqueidentifier").ValueGeneratedNever();
 

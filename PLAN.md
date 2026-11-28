@@ -52,8 +52,9 @@ Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e 
 
 ## Decisões da persistência relacional
 
-- A etapa 14 foi implementada na Tarefa 005 e aguarda revisão independente e commit. O EF Core 10.0.15 mapeia o domínio para SQL Server na infraestrutura. A sequência por chamado ordena o histórico e `rowversion` protege contra atualizações concorrentes. [Persistência relacional](docs/PERSISTENCE.md)
-- As FKs de usuários ficam para a etapa 16, com ASP.NET Core Identity. Os futuros testes físicos usarão SQL Server real com banco descartável isolado por execução.
+- A etapa 14 da Tarefa 005 foi revisada, aprovada e publicada no commit `70359d6`. O EF Core 10.0.15 mapeia o domínio para SQL Server na infraestrutura.
+- A revisão independente da etapa 15 aprovou a migration inicial, os mapeamentos, as constraints, a concorrência otimista e os testes de atomicidade. O desenvolvedor recuperou `OrlaDesk_Dev` e confirmou a aplicação de `InitialCreate` e a ausência de migrations pendentes. A etapa aguarda aprovação final e commit. [Persistência relacional](docs/PERSISTENCE.md)
+- As FKs de usuários ficam para a etapa 16, com ASP.NET Core Identity.
 
 ## Decisões pendentes
 
@@ -63,7 +64,7 @@ Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e 
 - Definir os demais eventos e os autores que devem aparecer no histórico e o tratamento de conflitos de gravação nos casos de uso.
 - Definir prazos por prioridade, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.
 - Definir campos de pesquisa, filtros e indicadores do dashboard.
-- Implementar o fixture de SQL Server isolado para os testes locais e do GitHub Actions e definir como carregar os dados fictícios da demonstração.
+- Configurar uma instância dedicada para a suíte física no GitHub Actions e definir como carregar os dados fictícios da demonstração.
 
 ## Melhorias posteriores
 

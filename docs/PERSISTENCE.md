@@ -14,13 +14,15 @@ As chaves `Guid` usam `uniqueidentifier` e mantêm os valores gerados pelo domí
 
 Comentários e histórico se relacionam com chamados por FKs obrigatórias em `TicketId`, ambas configuradas com `NoAction`. Excluir um chamado com dependentes é bloqueado pela integridade referencial. Os identificadores de solicitante, responsável e autor permanecem como `Guid`. Suas FKs serão estabelecidas na integração com ASP.NET Core Identity, na etapa 16.
 
+A migration usa dez constraints `CHECK` para os valores inteiros de estado e prioridade, sequência positiva, contador não negativo, data de atualização igual ou posterior à abertura e deslocamento UTC zero nas três tabelas. O domínio valida `Guid.Empty` e decide quais transições são admissíveis. As chaves primárias e estrangeiras existentes asseguram identidade e vínculo relacional.
+
 ## Ordem, concorrência e atomicidade
 
 Cada transição aceita incrementa o contador do chamado e recebe a próxima sequência, a partir de 1. O contador persistido permite registrar a próxima transição mesmo com a coleção descarregada. A lista pública é uma cópia somente leitura ordenada por sequência. Consultas diretas ao histórico devem aplicar `OrderBy(entry => entry.Sequence)` após filtrar pelo chamado. Horários iguais preservam a ordem dada pela sequência.
 
 `RowVersion` é uma propriedade sombreada, gerada pelo SQL Server e usada pelo EF Core como token de concorrência otimista. Uma transição incrementa o contador, de modo que o EF rastreie a alteração do chamado mesmo quando várias transições na mesma gravação terminam no estado e no horário originais. [Concorrência otimista no EF Core](https://learn.microsoft.com/pt-br/ef/core/saving/concurrency)
 
-O fluxo de escrita deverá carregar o chamado com rastreamento, aplicar a operação do domínio e chamar `SaveChangesAsync` uma vez no mesmo contexto. A atualização do chamado e a inclusão do histórico participam da transação padrão do EF Core. O tratamento de conflitos pelo caso de uso fica pendente. A validação física deverá verificar se as gravações concorrentes geram conflito de `rowversion` ou colisão no índice único e confirmar o rollback integral em ambos os cenários aplicáveis. [Transações no EF Core](https://learn.microsoft.com/pt-br/ef/core/saving/transactions)
+O fluxo de escrita carrega o chamado com rastreamento, aplica a operação do domínio e chama `SaveChangesAsync` uma vez no mesmo contexto. A atualização e a inclusão do histórico participam da transação padrão do EF Core. O teste de duas transições concorrentes observou `DbUpdateException` por colisão no índice único. Na exclusão com token desatualizado, ocorreu `DbUpdateConcurrencyException`. Um novo contexto confirmou o estado persistido após cada falha. Uma falha injetada no momento do commit também comprovou o rollback de estado, contador, histórico e versão do chamado. O tratamento de conflitos pelos casos de uso fica pendente. [Transações no EF Core](https://learn.microsoft.com/pt-br/ef/core/saving/transactions)
 
 ## Conexão e injeção de dependência
 
@@ -28,8 +30,35 @@ A API registra o contexto com escopo de requisição. A configuração é lida d
 
 A API pode iniciar com a chave ausente. Ao resolver o contexto, um valor ausente ou em branco produz um erro que identifica a chave exigida. A resolução de um contexto configurado não abre conexão nem inicializa o banco.
 
-## Validação e próximos testes
+## Ferramenta e migration inicial
 
-Os testes desta etapa usam o provedor SQL Server para construir o modelo, validar o SQL de ordenação, exercitar a materialização com valores fictícios e conferir o rastreamento e o registro do contexto. A validação física de DDL, constraints, concorrência e transações fica pendente para SQL Server real.
+O manifesto `.config/dotnet-tools.json` fixa a ferramenta local `dotnet-ef` em **10.0.15**. A API referencia `Microsoft.EntityFrameworkCore.Design` **10.0.15** com `PrivateAssets="all"` para servir de startup project da CLI. `InitialCreate`, seu Designer e o snapshot ficam em `src/OrlaDesk.Infrastructure/Persistence/Migrations`. O script de subida cria três tabelas de domínio, dois índices secundários e o registro de controle do EF. O `Down` remove as três tabelas de domínio na ordem das dependências. A API não aplica migrations durante o startup. [CLI do EF Core](https://learn.microsoft.com/pt-br/ef/core/cli/dotnet)
 
-Para os futuros testes físicos, usar uma instância dedicada ou autorizada de SQL Server em desenvolvimento e no CI, com uma configuração exclusiva dos testes. O fixture deverá criar um banco descartável de nome gerado por execução, aplicar o esquema aprovado e usar somente dados fictícios. O isolamento deve conferir o servidor e o nome do banco antes de preparar ou limpar recursos. A limpeza deve atingir somente o banco criado pelo próprio fixture. Usar dois contextos independentes para reproduzir concorrência e verificar a persistência atômica, inclusive após falha. O provedor dos testes físicos será o SQL Server.
+Na raiz do repositório, configure a conexão no processo e execute no PowerShell:
+
+```powershell
+dotnet tool restore
+dotnet ef --version
+$efProjects = @('--project', 'src/OrlaDesk.Infrastructure', '--startup-project', 'src/OrlaDesk.Api', '--context', 'OrlaDeskDbContext')
+dotnet ef migrations script 0 InitialCreate @efProjects --output artifacts/InitialCreate.sql
+dotnet ef migrations has-pending-model-changes @efProjects
+dotnet ef migrations list @efProjects
+```
+
+Para preparar uma nova instalação local, confirme o servidor e a ausência de `OrlaDesk_Dev`, obtenha aprovação e só então execute `dotnet ef database update InitialCreate @efProjects`. O script de subida deve ser revisado antes da aplicação. Para bancos existentes, verifique o histórico e avalie a alteração antes de qualquer atualização.
+
+Na primeira tentativa da Tarefa 006, `OrlaDesk_Dev` entrou em `RECOVERY_PENDING` e o SQL Server registrou o erro 32 do Windows ao abrir o LDF. A causa original do bloqueio segue inconclusiva. Na recuperação manual, o desenvolvedor confirmou o banco `ONLINE` com `AUTO_CLOSE` desativado e executou `DBCC CHECKDB` antes da migration, com zero erros de alocação e consistência. Em seguida, confirmou a aplicação de `20261128220427_InitialCreate` com EF Core 10.0.15, zero migrations pendentes e a presença de `Tickets`, `TicketComments`, `TicketHistoryEntries` e `__EFMigrationsHistory`.
+
+## Testes físicos e segurança local
+
+Os testes físicos usam SQL Server 2022 Express local e a variável de processo `ORLADESK_SQLSERVER_TEST_CONNECTION`. O fixture exige `.\SQLEXPRESS`, `master`, autenticação integrada e criptografia. A conexão da aplicação usa `ConnectionStrings__OrlaDesk` e aponta para `OrlaDesk_Dev`. Os testes físicos aparecem como ignorados na execução sem configuração.
+
+```powershell
+$env:ConnectionStrings__OrlaDesk = 'Server=.\SQLEXPRESS;Database=OrlaDesk_Dev;Integrated Security=True;Encrypt=True;TrustServerCertificate=False'
+$env:ORLADESK_SQLSERVER_TEST_CONNECTION = 'Server=.\SQLEXPRESS;Database=master;Integrated Security=True;Encrypt=True;TrustServerCertificate=False'
+dotnet test tests/OrlaDesk.IntegrationTests --no-build --filter 'Category=SqlServerPhysical'
+```
+
+Use certificado confiável como configuração padrão. Nesta tarefa, a cadeia do certificado da instância local não era confiável. A execução manteve `Encrypt=True` e usou `TrustServerCertificate=True` apenas nos processos locais, após autorização explícita. Em produção, valide o certificado e a identidade do servidor.
+
+Cada caso gera seu próprio nome no formato `OrlaDesk_Test_<guid>`. O fixture verifica a instância, confirma a ausência do nome e cria o banco. Só desativa `AUTO_CLOSE` depois de confirmar o nome exato e a identidade registrada pelo SQL Server na criação, antes de aplicar as migrations reais. O teste de migration consulta `sys.databases` para verificar a configuração. A limpeza repete a checagem de identidade e acontece ao encerrar o caso ou quando a inicialização falha após confirmação da propriedade. Cada sessão desativa o pooling, e o fixture registra criação e remoção sem recorrer a uma busca por prefixo. O isolamento por caso permite executar casos paralelos com bancos distintos. Os resultados locais estão em `PROGRESS.md`. A instância dedicada do CI ainda precisa ser configurada.

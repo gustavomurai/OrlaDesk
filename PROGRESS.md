@@ -10,7 +10,8 @@
 
 - A etapa 10, **Definições técnicas iniciais**, já estava concluída no início do dia. As etapas 11 e 12 da fundação .NET foram revisadas e aprovadas. O desenvolvedor confirmou a publicação do terceiro commit, `4be50bd`. Antes da Tarefa 004, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 13, **Modelagem do domínio**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quarto commit, `1305bdc`. Antes da Tarefa 005, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
-- O roadmap geral tem **13 de 50 etapas concluídas (26%)**. A Tarefa 005 implementou a etapa 14, **Entity Framework Core e SQL Server**, que aguarda revisão independente e commit para entrar na contagem.
+- A etapa 14, **Entity Framework Core e SQL Server**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quinto commit, `70359d6`. Antes da Tarefa 006, a inspeção local confirmou o commit em `main` e em `origin/main`, com árvore de trabalho limpa.
+- O roadmap geral tem **14 de 50 etapas concluídas (28%)**. A etapa 15, **Migrations e banco inicial**, passou pela revisão independente e aguarda aprovação final e commit.
 - O domínio de chamados reúne `Ticket`, `TicketComment` e `TicketHistoryEntry`, com testes unitários de comportamento. As regras e as decisões pendentes estão em [Domínio de chamados](docs/DOMAIN.md).
 
 ## Ambiente confirmado pelo desenvolvedor
@@ -54,7 +55,24 @@
 - `dotnet list OrlaDesk.slnx package --vulnerable --include-transitive` concluiu sem vulnerabilidades reportadas nos seis projetos pelas fontes consultadas, incluindo o NuGet.org.
 - `git diff --check` passou e `git status --short` mostrou apenas as alterações da tarefa.
 
+## Verificações da Tarefa 006
+
+- `dotnet tool restore` e `dotnet ef --version` confirmaram a ferramenta local em 10.0.15. `dotnet restore OrlaDesk.slnx` concluiu e a auditoria direta e transitiva não reportou vulnerabilidades nos seis projetos pelas fontes consultadas.
+- A migration `20261128220427_InitialCreate`, seu Designer, snapshot e o script `artifacts/InitialCreate.sql` foram revisados. `dotnet ef migrations has-pending-model-changes` confirmou que o modelo coincide com o snapshot.
+- `dotnet build OrlaDesk.slnx --no-restore` compilou os seis projetos com zero avisos e zero erros. `dotnet test OrlaDesk.slnx --no-build` aprovou **47 testes de domínio e 27 de modelo e configuração**, sem falhas. Os **8 testes físicos** foram ignorados nessa execução sem configuração explícita.
+- A suíte física foi aprovada em duas execuções de **8 testes**, sem falhas ou ignorados, em SQL Server Express 16.0.1220.3. Confirmou a aplicação da migration em banco novo, zero migrations pendentes nos bancos testados, integridade, ordenação, continuidade da sequência, `rowversion` e rollback. O estado após cada falha foi verificado em um novo contexto.
+- A transição concorrente gerou `DbUpdateException` por violação do índice único. Uma exclusão com token desatualizado gerou `DbUpdateConcurrencyException`. A colisão de sequência e uma falha injetada no commit comprovaram rollback da gravação do estado e do histórico.
+- A conexão local usou criptografia com exceção de confiança do certificado aprovada para a sessão. O fixture criou e removeu 16 bancos descartáveis nas duas execuções. Uma consulta ao catálogo pelos 16 nomes exatos confirmou que nenhum permaneceu. O inventário está em `artifacts/task006-tests/bancos-de-teste.csv`.
+- `OrlaDesk_Dev` foi criado após verificação de ausência e autorização explícita. A tentativa inicial de aplicar `InitialCreate` expirou com o banco em `RECOVERY_PENDING`. O diagnóstico registrou erro do Windows 32 ao abrir o arquivo de log.
+- `git diff --check` passou e `git status --short` mostrou apenas as alterações da tarefa.
+
+## Finalização da etapa 15
+
+- A revisão independente aprovou a estrutura da migration inicial, os mapeamentos relacionais, as constraints, a concorrência otimista e os testes de atomicidade.
+- O desenvolvedor recuperou manualmente `OrlaDesk_Dev` e confirmou o banco `ONLINE` com `AUTO_CLOSE` desativado. Antes da migration, executou `DBCC CHECKDB`, que retornou zero erros de alocação e consistência. Confirmou a aplicação de `20261128220427_InitialCreate` com EF Core 10.0.15, zero migrations pendentes e a presença de `Tickets`, `TicketComments`, `TicketHistoryEntries` e `__EFMigrationsHistory`. A causa original do bloqueio do LDF segue inconclusiva.
+- Nesta finalização, a compilação passou com zero avisos e zero erros. Os **8 testes físicos** passaram com zero falhas e zero ignorados. O teste da migration confirmou `AUTO_CLOSE` desativado em `sys.databases`, e o fixture confirmou a remoção dos oito bancos descartáveis da execução. O relatório está em `artifacts/task006-tests/sqlserver-autoclose.trx`. A execução se limitou aos descartáveis e `git diff --check` passou.
+
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- Revisar a fundação relacional de forma independente e registrar o commit antes de avançar. A validação física em SQL Server real, o tratamento de conflitos e as FKs de identidade ficam para as etapas correspondentes.
+- Aguardar a aprovação final da etapa 15 e registrar o commit. O tratamento de conflitos nos casos de uso e as FKs de identidade permanecem pendentes.
