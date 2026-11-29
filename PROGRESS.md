@@ -12,7 +12,8 @@
 - A etapa 13, **Modelagem do domínio**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quarto commit, `1305bdc`. Antes da Tarefa 005, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 14, **Entity Framework Core e SQL Server**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quinto commit, `70359d6`. Antes da Tarefa 006, a inspeção local confirmou o commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 15, **Migrations e banco inicial**, foi revisada, aprovada e publicada no commit `bffebe6`. A inspeção local antes da Tarefa 007 confirmou `main` e `origin/main` nesse commit e a árvore de trabalho limpa.
-- O roadmap geral tem **15 de 50 etapas concluídas (30%)**. O roadmap OrlaDesk, incluindo a preparação inicial, tem **15 de 30 (50%)**. A etapa 16, **Fundação de identidade e segurança**, recebeu aprovação técnica e aguarda commit e push.
+- A etapa 16, **Fundação de identidade e segurança**, foi revisada, aprovada e publicada no commit `74b127c`. A inspeção local antes da Tarefa 008 confirmou `main` e `origin/main` nesse commit e a árvore de trabalho limpa.
+- O roadmap geral tem **16 de 50 etapas concluídas (32%)**. O roadmap OrlaDesk, incluindo a preparação inicial, tem **16 de 30 (53,3%)**. A etapa 17, **Autenticação e sessão**, recebeu aprovação técnica final na revisão independente do ChatGPT e aguarda commit e push do desenvolvedor. Após a confirmação da publicação, o progresso passará a **17/50 (34%)** e **17/30 (56,7%)**, respectivamente.
 - O domínio de chamados reúne `Ticket`, `TicketComment` e `TicketHistoryEntry`, com testes unitários de comportamento. As regras e as decisões pendentes estão em [Domínio de chamados](docs/DOMAIN.md).
 
 ## Ambiente confirmado pelo desenvolvedor
@@ -86,7 +87,24 @@
 - O desenvolvedor confirmou duas migrations aplicadas, nenhuma pendente, as onze tabelas esperadas, os perfis `Admin`, `Agent` e `Requester` registrados e zero usuários cadastrados. O banco estava `ONLINE` com `AUTO_CLOSE` desativado.
 - Os 95 testes aprovados são da execução anterior. O encerramento se limita à documentação e às verificações Git.
 
+## Verificações da Tarefa 008
+
+- A restauração e o build passaram, com zero avisos e erros na compilação final. A auditoria direta e transitiva no NuGet.org não reportou vulnerabilidades. A única dependência adicionada é `Microsoft.AspNetCore.Mvc.Testing` 10.0.15, no projeto de testes.
+- A execução completa aprovada somou **100 testes**. Foram 47 unitários, 36 de configuração e modelo e 17 físicos. Os cinco casos HTTP estão entre os físicos e passaram também na reexecução focada após alinhar os perfis da resposta de sessão ao principal que autoriza a requisição.
+- A primeira execução teve dez falhas, causadas pela falta do registro do filtro antiforgery do MVC no host e pela contenção do SQL Server na criação paralela dos descartáveis. Após os ajustes, a suíte passou sem falhas ou ignorados.
+- O catálogo confirmou a ausência dos 17 nomes exatos tentados na primeira execução. O fixture confirmou a remoção dos 17 descartáveis da execução aprovada e dos cinco da reexecução HTTP. Os relatórios estão em `artifacts/stage17-tests`. A conexão SQL manteve criptografia e usou a exceção de certificado local previamente autorizada.
+- Os testes HTTP usaram Data Protection efêmera e um transporte falso de e-mail para confirmar contas com os tokens reais do Identity. O SQL Server foi real, com bancos descartáveis. Nenhuma execução teve `OrlaDesk_Dev` como alvo. As migrations existentes permaneceram intactas e `git diff --check` passou.
+
+## Finalização da etapa 17
+
+- O cadastro e a confirmação verificavam senhas de contas pendentes sem aplicar o bloqueio do Identity. Os dois fluxos agora compartilham o contador e respeitam o bloqueio. A confirmação valida o token antes de verificar a senha. Um lock por e-mail normalizado protege o cadastro concorrente e as atualizações do contador.
+- A fila mantém respostas genéricas quando está cheia ou o transporte falha. Foram adicionadas até três tentativas de envio e o reenvio continua pelo cadastro com a senha original da conta pendente. A cache de sessões tem limites de quantidade e tamanho, preserva a expiração original e impede a recriação de tickets revogados por renovações concorrentes.
+- A primeira execução desta revisão apontou duas falhas. A asserção de expiração foi ajustada à precisão em segundos do ticket. O outro caso não chegou à API porque a criação do descartável expirou. A consulta posterior pelos nomes exatos confirmou que nenhum dos 22 alvos dessa execução permaneceu.
+- A compilação final registrou zero avisos e zero erros. A suíte completa aprovou **108 testes**, com zero falhas e zero ignorados. Foram 47 unitários, 39 de configuração e modelo e 22 físicos em SQL Server. Os 22 descartáveis da execução final foram removidos pelo fixture. Os relatórios estão em `artifacts/stage17-review-final`. O encerramento documental usa essas evidências da execução anterior.
+- `git diff --check` passou. A validação física usou apenas descartáveis e a exceção de certificado SQL local previamente autorizada. As migrations existentes e o banco `OrlaDesk_Dev` foram preservados.
+
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- Registrar o commit e o push da etapa 16. Permanecem pendentes o provisionamento seguro do primeiro administrador, os endpoints de autenticação, o fluxo de sessão, a autorização nos casos de uso e os testes HTTP, incluindo CSRF de ponta a ponta. O upgrade de bancos com chamados legados requer mapeamento de usuários.
+- Aguardar o commit e o push da etapa 17. Após a publicação, a próxima etapa prevista é a 18, de autorização e permissões por perfil e por chamado.
+- Permanecem pendentes a validação com um relay SMTP real, a recuperação de senha, a gestão administrativa de perfis, a autorização por chamado, a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias. Antes da implantação, avaliar limites globais de requisições e proteção contra saturação de recursos. O upgrade de bancos com chamados legados requer mapeamento de usuários.

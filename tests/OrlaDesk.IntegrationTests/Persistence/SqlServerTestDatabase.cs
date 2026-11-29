@@ -7,6 +7,12 @@ using Xunit.Abstractions;
 
 namespace OrlaDesk.IntegrationTests.Persistence;
 
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class SqlServerPhysicalCollection
+{
+    public const string Name = "SQL Server physical";
+}
+
 internal sealed class SqlServerFactAttribute : FactAttribute
 {
     public SqlServerFactAttribute()
@@ -54,6 +60,7 @@ internal sealed class SqlServerTestDatabase : IAsyncDisposable
     }
 
     internal string Name { get; }
+    internal string ConnectionString => _testConnection;
 
     internal static async Task<SqlServerTestDatabase> CreateAsync(ITestOutputHelper output, string? targetMigration = null)
     {

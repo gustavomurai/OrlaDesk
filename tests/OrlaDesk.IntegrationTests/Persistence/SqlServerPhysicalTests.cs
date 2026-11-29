@@ -10,6 +10,7 @@ using Xunit.Abstractions;
 namespace OrlaDesk.IntegrationTests.Persistence;
 
 [Trait("Category", "SqlServerPhysical")]
+[Collection(SqlServerPhysicalCollection.Name)]
 public sealed class SqlServerPhysicalTests(ITestOutputHelper output)
 {
     private static readonly Guid UserId = Guid.Parse("10000000-0000-0000-0000-000000000001");

@@ -101,4 +101,83 @@ public sealed class IdentityConfigurationTests
 
     private static ServiceProvider CreateServices() => new ServiceCollection()
         .AddLogging().AddOrlaDeskIdentity().BuildServiceProvider();
+
+    [Fact]
+    public async Task SessionStoreHonorsAbsoluteExpirationAcrossRenewal()
+    {
+        using var services = CreateServices();
+        var store = GetSessionStore(services);
+        var expiresAt = DateTimeOffset.UtcNow.AddHours(1);
+        var ticket = Ticket(expiresAt);
+        var key = await store.StoreAsync(ticket);
+
+        await store.RenewAsync(key, Ticket(expiresAt.AddHours(1)));
+        Assert.Equal(ticket.Properties.ExpiresUtc, (await store.RetrieveAsync(key))!.Properties.ExpiresUtc);
+
+        await store.RenewAsync(key, Ticket(DateTimeOffset.UtcNow.AddSeconds(-1)));
+        Assert.Null(await store.RetrieveAsync(key));
+        await store.RenewAsync(key, Ticket(expiresAt));
+        Assert.Null(await store.RetrieveAsync(key));
+    }
+
+    [Fact]
+    public async Task SessionStoreDoesNotRestoreRevokedTicketsOrRemoveOtherSessions()
+    {
+        using var services = CreateServices();
+        var store = GetSessionStore(services);
+        var expiresAt = DateTimeOffset.UtcNow.AddHours(1);
+        var surviving = await store.StoreAsync(Ticket(expiresAt));
+
+        for (var iteration = 0; iteration < 32; iteration++)
+        {
+            var revoked = await store.StoreAsync(Ticket(expiresAt));
+            var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var renew = Task.Run(async () =>
+            {
+                await start.Task;
+                await store.RenewAsync(revoked, Ticket(expiresAt));
+            });
+            var remove = Task.Run(async () =>
+            {
+                await start.Task;
+                await store.RemoveAsync(revoked);
+            });
+            start.SetResult();
+            await Task.WhenAll(renew, remove);
+            Assert.Null(await store.RetrieveAsync(revoked));
+        }
+
+        Assert.NotNull(await store.RetrieveAsync(surviving));
+    }
+
+    [Fact]
+    public async Task SessionStoreRejectsOversizedTicketsAndCapacityWithoutEviction()
+    {
+        using var services = CreateServices();
+        var store = GetSessionStore(services);
+        var expiresAt = DateTimeOffset.UtcNow.AddHours(1);
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(() => store.StoreAsync(Ticket(expiresAt, 20_000)));
+        var existing = await store.StoreAsync(Ticket(expiresAt));
+        for (var i = 1; i < 2048; i++)
+        {
+            await store.StoreAsync(Ticket(expiresAt));
+        }
+
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(() => store.StoreAsync(Ticket(expiresAt)));
+        Assert.NotNull(await store.RetrieveAsync(existing));
+        await store.RemoveAsync(existing);
+        var admitted = await store.StoreAsync(Ticket(expiresAt));
+        Assert.NotNull(await store.RetrieveAsync(admitted));
+        Assert.Null(await store.RetrieveAsync(existing));
+    }
+
+    private static ITicketStore GetSessionStore(IServiceProvider services) => services
+        .GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+        .Get(IdentityConstants.ApplicationScheme).SessionStore!;
+
+    private static AuthenticationTicket Ticket(DateTimeOffset expiresAt, int claimLength = 1) => new(
+        new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, new string('x', claimLength))], IdentityConstants.ApplicationScheme)),
+        new AuthenticationProperties { ExpiresUtc = expiresAt },
+        IdentityConstants.ApplicationScheme);
 }

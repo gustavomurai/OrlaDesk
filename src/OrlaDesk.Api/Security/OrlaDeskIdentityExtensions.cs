@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.RateLimiting;
 using OrlaDesk.Infrastructure.Identity;
 using OrlaDesk.Infrastructure.Persistence;
 
@@ -10,6 +11,10 @@ namespace OrlaDesk.Api.Security;
 public static class OrlaDeskIdentityExtensions
 {
     public const string ManageRolesPolicy = "ManageRoles";
+    internal const string AntiforgeryRateLimit = "Antiforgery";
+    internal const string RegistrationRateLimit = "Registration";
+    internal const string ConfirmationRateLimit = "Confirmation";
+    internal const string LoginRateLimit = "Login";
 
     public static IServiceCollection AddOrlaDeskIdentity(this IServiceCollection services)
     {
@@ -26,7 +31,16 @@ public static class OrlaDeskIdentityExtensions
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             options.SignIn.RequireConfirmedEmail = true;
         })
-        .AddEntityFrameworkStores<OrlaDeskDbContext>();
+        .AddEntityFrameworkStores<OrlaDeskDbContext>()
+        .AddDefaultTokenProviders();
+
+        services.AddScoped<IdentityAccounts>();
+        services.AddSingleton<IConfirmationEmailSender, SmtpConfirmationEmailSender>();
+        services.AddSingleton<ConfirmationEmailQueue>();
+        services.AddHostedService(provider => provider.GetRequiredService<ConfirmationEmailQueue>());
+        services.AddSingleton<SessionTicketStore>();
+        services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
+            .Configure<SessionTicketStore>((options, store) => options.SessionStore = store);
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -55,6 +69,15 @@ public static class OrlaDeskIdentityExtensions
         services.AddAuthorizationBuilder()
             .AddPolicy(ManageRolesPolicy, policy => policy.RequireAuthenticatedUser().RequireRole(IdentityRoles.Admin));
 
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(AntiforgeryRateLimit, context => LimitByIp(context, 60));
+            options.AddPolicy(RegistrationRateLimit, context => LimitByIp(context, 10));
+            options.AddPolicy(ConfirmationRateLimit, context => LimitByIp(context, 10));
+            options.AddPolicy(LoginRateLimit, context => LimitByIp(context, 20));
+        });
+
         return services;
     }
 
@@ -63,4 +86,14 @@ public static class OrlaDeskIdentityExtensions
         context.Response.StatusCode = status;
         return Task.CompletedTask;
     }
+
+    private static RateLimitPartition<string> LimitByIp(HttpContext context, int limit) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.MapToIPv6().ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = limit,
+                QueueLimit = 0
+            });
 }

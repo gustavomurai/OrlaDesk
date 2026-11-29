@@ -54,13 +54,17 @@ Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e 
 
 - A etapa 14 da Tarefa 005 foi revisada, aprovada e publicada no commit `70359d6`. O EF Core 10.0.15 mapeia o domínio para SQL Server na infraestrutura.
 - A etapa 15 foi revisada, aprovada e publicada no commit `bffebe6`. O desenvolvedor confirmou a aplicação de `InitialCreate` em `OrlaDesk_Dev` e a ausência de migrations pendentes ao concluir a etapa. [Persistência relacional](docs/PERSISTENCE.md)
-- A etapa 16 recebeu aprovação técnica na revisão independente. O desenvolvedor confirmou a aplicação de `AddIdentity` em `OrlaDesk_Dev` e a ausência de migrations pendentes. A etapa aguarda commit e push. [Identidade e segurança](docs/IDENTITY.md)
+- A etapa 16 foi aprovada e publicada no commit `74b127c`. O desenvolvedor confirmou a aplicação de `AddIdentity` em `OrlaDesk_Dev` e a ausência de migrations pendentes.
+- A etapa 17, **Autenticação e sessão**, recebeu aprovação técnica final na revisão independente do ChatGPT e aguarda commit e push do desenvolvedor. A última validação registrou compilação com zero avisos e zero erros e 108 testes aprovados, dos quais 47 unitários, 39 de configuração e modelo e 22 físicos. As migrations existentes e o banco `OrlaDesk_Dev` foram preservados. [Identidade e segurança](docs/IDENTITY.md)
+- O progresso confirmado permanece em 16/50 (32%) no roadmap geral e 16/30 (53,3%) no OrlaDesk. Após a confirmação do commit e do push, passará a 17/50 (34%) e 17/30 (56,7%). A próxima etapa prevista é a 18, de autorização e permissões por perfil e por chamado.
 
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
-- Definir a matriz de permissões e visibilidade dos chamados e o fluxo de cadastro e provisionamento de perfis.
-- Implementar a sessão por cookies e a entrega do token antiforgery para o frontend e a API sob a mesma origem HTTPS.
+- Definir a matriz de permissões e visibilidade dos chamados e o fluxo administrativo para gerir perfis após o primeiro administrador.
+- Validar a entrega com um relay SMTP real e implementar a recuperação de senha.
+- Integrar o frontend aos endpoints de sessão na mesma origem HTTPS e definir a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias.
+- Avaliar os limites globais de requisições e a proteção contra saturação de recursos antes da implantação.
 - Definir os demais eventos e os autores que devem aparecer no histórico e o tratamento de conflitos de gravação nos casos de uso.
 - Definir prazos por prioridade, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.
 - Definir campos de pesquisa, filtros e indicadores do dashboard.

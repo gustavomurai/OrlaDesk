@@ -13,6 +13,7 @@ using Xunit.Abstractions;
 namespace OrlaDesk.IntegrationTests.Identity;
 
 [Trait("Category", "SqlServerPhysical")]
+[Collection(SqlServerPhysicalCollection.Name)]
 public sealed class IdentitySqlServerTests(ITestOutputHelper output)
 {
     private static readonly DateTimeOffset OpenedAt = new(2026, 11, 28, 12, 0, 0, TimeSpan.Zero);
