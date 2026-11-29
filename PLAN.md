@@ -4,6 +4,8 @@
 
 Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e gestão de SLA para pequenas empresas, com dados fictícios. O portfólio deve evidenciar decisões de produto e engenharia em fluxos completos de atendimento e SLA, com foco em vagas brasileiras de estágio, trainee e desenvolvimento inicial em C#/.NET.
 
+O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclusão integral. A entrega inclui funcionalidade, identidade visual própria, design system, qualidade de UX/UI, acessibilidade com WCAG 2.2 AA como referência, desempenho, segurança, confiabilidade, organização do código, testes e documentação. O CaisFlow só será iniciado após a conclusão integral do OrlaDesk.
+
 ## Stack e arquitetura
 
 - Backend em C# e .NET 10 LTS, com ASP.NET Core Web API, ASP.NET Core Identity, Entity Framework Core e LINQ.
@@ -55,8 +57,13 @@ Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e 
 - A etapa 14 da Tarefa 005 foi revisada, aprovada e publicada no commit `70359d6`. O EF Core 10.0.15 mapeia o domínio para SQL Server na infraestrutura.
 - A etapa 15 foi revisada, aprovada e publicada no commit `bffebe6`. O desenvolvedor confirmou a aplicação de `InitialCreate` em `OrlaDesk_Dev` e a ausência de migrations pendentes ao concluir a etapa. [Persistência relacional](docs/PERSISTENCE.md)
 - A etapa 16 foi aprovada e publicada no commit `74b127c`. O desenvolvedor confirmou a aplicação de `AddIdentity` em `OrlaDesk_Dev` e a ausência de migrations pendentes.
-- A etapa 17, **Autenticação e sessão**, recebeu aprovação técnica final na revisão independente do ChatGPT e aguarda commit e push do desenvolvedor. A última validação registrou compilação com zero avisos e zero erros e 108 testes aprovados, dos quais 47 unitários, 39 de configuração e modelo e 22 físicos. As migrations existentes e o banco `OrlaDesk_Dev` foram preservados. [Identidade e segurança](docs/IDENTITY.md)
-- O progresso confirmado permanece em 16/50 (32%) no roadmap geral e 16/30 (53,3%) no OrlaDesk. Após a confirmação do commit e do push, passará a 17/50 (34%) e 17/30 (56,7%). A próxima etapa prevista é a 18, de autorização e permissões por perfil e por chamado.
+- A etapa 17, **Autenticação e sessão**, foi aprovada na revisão independente e publicada no commit `2f6c210`. Na última verificação, `OrlaDesk_Dev` estava operacional com duas migrations aplicadas. [Identidade e segurança](docs/IDENTITY.md)
+
+## Encerramento do Dia 2 — 28/11/2026
+
+- Foram publicados oito commits até a etapa 17. O progresso confirmado chegou a **17/50 (34%)** no roadmap geral e **17/30 (56,7%)** no OrlaDesk, atingindo a meta diária de **55%** no roadmap do produto. Os percentuais representam exclusivamente a contagem de etapas concluídas.
+- A última execução validada registrou **108 testes aprovados**, zero reprovados e zero ignorados, com zero avisos e zero erros de compilação. [Registro de progresso](PROGRESS.md)
+- A próxima etapa prevista é **18 — Autorização e permissões**.
 
 ## Decisões pendentes
 

@@ -6,14 +6,16 @@
 - A árvore de trabalho estava limpa antes da Tarefa 002. A tarefa consolidou as diretrizes de produto e qualidade e o planejamento técnico. Ainda não há código de aplicação, funcionalidades implementadas ou testes do projeto.
 - Última franquia observada pelo desenvolvedor: 99% no limite de 5 horas e 100% no limite semanal.
 
-## Dia 2 — 28/11/2026
+## Encerramento do Dia 2 — 28/11/2026
 
 - A etapa 10, **Definições técnicas iniciais**, já estava concluída no início do dia. As etapas 11 e 12 da fundação .NET foram revisadas e aprovadas. O desenvolvedor confirmou a publicação do terceiro commit, `4be50bd`. Antes da Tarefa 004, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 13, **Modelagem do domínio**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quarto commit, `1305bdc`. Antes da Tarefa 005, a inspeção local confirmou esse commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 14, **Entity Framework Core e SQL Server**, foi revisada e aprovada. O desenvolvedor confirmou a publicação do quinto commit, `70359d6`. Antes da Tarefa 006, a inspeção local confirmou o commit em `main` e em `origin/main`, com árvore de trabalho limpa.
 - A etapa 15, **Migrations e banco inicial**, foi revisada, aprovada e publicada no commit `bffebe6`. A inspeção local antes da Tarefa 007 confirmou `main` e `origin/main` nesse commit e a árvore de trabalho limpa.
 - A etapa 16, **Fundação de identidade e segurança**, foi revisada, aprovada e publicada no commit `74b127c`. A inspeção local antes da Tarefa 008 confirmou `main` e `origin/main` nesse commit e a árvore de trabalho limpa.
-- O roadmap geral tem **16 de 50 etapas concluídas (32%)**. O roadmap OrlaDesk, incluindo a preparação inicial, tem **16 de 30 (53,3%)**. A etapa 17, **Autenticação e sessão**, recebeu aprovação técnica final na revisão independente do ChatGPT e aguarda commit e push do desenvolvedor. Após a confirmação da publicação, o progresso passará a **17/50 (34%)** e **17/30 (56,7%)**, respectivamente.
+- A etapa 17, **Autenticação e sessão**, foi aprovada na revisão independente e oficialmente concluída com a publicação do commit `2f6c210` (`feat: implement secure authentication and session management`). O desenvolvedor confirmou o push ao GitHub. A inspeção local confirmou `main` e `origin/main` nesse commit, a árvore de trabalho limpa antes do encerramento documental e oito commits no histórico publicado.
+- O progresso confirmado é de **17/50 (34%)** no roadmap geral e **17/30 (56,7%)** no OrlaDesk, incluindo a preparação inicial. A meta diária de **55%** no roadmap do OrlaDesk foi atingida. Os percentuais representam somente a contagem de etapas concluídas.
+- O desenvolvimento segue dedicado ao OrlaDesk até sua conclusão integral, conforme os critérios de funcionalidade e qualidade registrados no plano. O início do CaisFlow depende dessa conclusão. [Plano do OrlaDesk](PLAN.md)
 - O domínio de chamados reúne `Ticket`, `TicketComment` e `TicketHistoryEntry`, com testes unitários de comportamento. As regras e as decisões pendentes estão em [Domínio de chamados](docs/DOMAIN.md).
 
 ## Ambiente confirmado pelo desenvolvedor
@@ -23,6 +25,7 @@
 - VS Code 1.144.0 com C# Dev Kit instalado.
 - SQL Server 2022 Express 16.0.1220.3 na instância `.\SQLEXPRESS`. A conexão com autenticação integrada do Windows foi testada com sucesso.
 - Repositório vinculado ao GitHub pessoal, com acesso de leitura ao remoto validado anteriormente.
+- Na última verificação do desenvolvedor, `OrlaDesk_Dev` estava operacional, com `AUTO_CLOSE` desativado e duas migrations aplicadas, `InitialCreate` e `AddIdentity`, sem migrations pendentes.
 
 ## Verificações da Tarefa 001
 
@@ -106,5 +109,5 @@
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- Aguardar o commit e o push da etapa 17. Após a publicação, a próxima etapa prevista é a 18, de autorização e permissões por perfil e por chamado.
+- A próxima etapa é **18 — Autorização e permissões**, com foco nos perfis e no acesso aos chamados.
 - Permanecem pendentes a validação com um relay SMTP real, a recuperação de senha, a gestão administrativa de perfis, a autorização por chamado, a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias. Antes da implantação, avaliar limites globais de requisições e proteção contra saturação de recursos. O upgrade de bancos com chamados legados requer mapeamento de usuários.
