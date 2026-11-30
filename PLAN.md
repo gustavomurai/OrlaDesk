@@ -65,10 +65,15 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 - A última execução validada registrou **108 testes aprovados**, zero reprovados e zero ignorados, com zero avisos e zero erros de compilação. [Registro de progresso](PROGRESS.md)
 - A próxima etapa prevista é **18 — Autorização e permissões**.
 
+## Decisões de autorização de chamados
+
+- A matriz de leitura aprovada restringe `Requester` aos próprios chamados e permite que `Agent` e `Admin` consultem toda a fila da organização demonstrativa. Perfis reconhecidos acumulam permissões. [Autorização de leitura](docs/AUTHORIZATION.md)
+- A etapa 18 segue em andamento. A Tarefa 010 foi aprovada na revisão independente. A Tarefa 011 aplica `TicketRead` e o escopo às consultas dos endpoints reais e aguarda revisão independente. A Tarefa 012 cobre a matriz de respostas HTTP 401, 403 e 404.
+
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
-- Definir a matriz de permissões e visibilidade dos chamados e o fluxo administrativo para gerir perfis após o primeiro administrador.
+- Definir as permissões de escrita dos chamados e o fluxo administrativo para gerir perfis após o primeiro administrador.
 - Validar a entrega com um relay SMTP real e implementar a recuperação de senha.
 - Integrar o frontend aos endpoints de sessão na mesma origem HTTPS e definir a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias.
 - Avaliar os limites globais de requisições e a proteção contra saturação de recursos antes da implantação.

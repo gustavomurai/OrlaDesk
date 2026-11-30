@@ -106,8 +106,23 @@
 - A compilação final registrou zero avisos e zero erros. A suíte completa aprovou **108 testes**, com zero falhas e zero ignorados. Foram 47 unitários, 39 de configuração e modelo e 22 físicos em SQL Server. Os 22 descartáveis da execução final foram removidos pelo fixture. Os relatórios estão em `artifacts/stage17-review-final`. O encerramento documental usa essas evidências da execução anterior.
 - `git diff --check` passou. A validação física usou apenas descartáveis e a exceção de certificado SQL local previamente autorizada. As migrations existentes e o banco `OrlaDesk_Dev` foram preservados.
 
+## Verificações da Tarefa 010 — 29/11/2026
+
+- A API registra `TicketRead` e obtém o contexto de acesso da sessão autenticada conforme a matriz aprovada. A implementação aguarda revisão independente. [Autorização de leitura](docs/AUTHORIZATION.md)
+- `dotnet build OrlaDesk.slnx --no-restore` compilou os seis projetos com zero avisos e zero erros. Foram aprovados 21 casos de contexto e política, 47 testes unitários e 39 verificações de integração sem banco físico, com zero falhas e zero ignorados nas três execuções. O VSTest informou o uso de um diretório temporário privado para artefatos.
+- A inspeção de `SqlServerTestDatabase.cs` confirmou que o fixture usa nomes exclusivos `OrlaDesk_Test_<guid>` e verifica a propriedade antes da remoção. Os 22 casos físicos foram excluídos da execução para cumprir a restrição de criação e exclusão de bancos da tarefa. Os 108 testes registrados no encerramento da etapa 17 são evidência histórica daquela execução.
+- A revisão do diff confirmou o uso exclusivo da identidade da requisição, o isolamento da Application em relação ao ASP.NET Core e a preservação de `ManageRoles`. `git diff --check` passou e `git status --short` mostrou somente arquivos da tarefa.
+
+## Verificações da Tarefa 011 — 30/11/2026
+
+- A revisão independente da Tarefa 010 foi confirmada pelo proprietário. Os endpoints `GET /api/tickets` e `GET /api/tickets/{id}` usam `TicketRead` e aplicam a visibilidade antes da projeção, da contagem e da paginação no SQL Server. A consulta individual retorna `404` para chamado inexistente ou fora do escopo. [Contratos e autorização](docs/AUTHORIZATION.md)
+- `dotnet build OrlaDesk.slnx --no-restore` compilou os seis projetos com zero avisos e erros. Passaram **62 testes unitários, 60 verificações sem banco físico e 24 testes físicos**, com zero falhas e zero ignorados nas três execuções.
+- O teste físico de consultas capturou o SQL executado e confirmou o filtro parametrizado por `RequesterId` na contagem, na página e no detalhe, além da ordenação por data e ID, de páginas sem repetição com dados estáveis e da projeção de colunas. O teste HTTP usou login e cookies reais do Identity e verificou a leitura por perfil e combinações, isolamento do solicitante, validação de entradas e campos retornados.
+- A conexão de manutenção foi verificada em `.\SQLEXPRESS/master` com autenticação integrada e criptografia. A exceção de confiança do certificado foi limitada aos processos de teste e verificação. O fixture confirmou a remoção dos 24 descartáveis. `OrlaDesk_Dev` e os arquivos de migration foram preservados. O relatório local com o SQL capturado está em `artifacts/task011-tests/sqlserver.trx`.
+- A revisão do diff conferiu as dependências entre camadas, a origem do contexto, o filtro SQL e a minimização dos dados de resposta. `git diff --check` passou.
+
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- A próxima etapa é **18 — Autorização e permissões**, com foco nos perfis e no acesso aos chamados.
-- Permanecem pendentes a validação com um relay SMTP real, a recuperação de senha, a gestão administrativa de perfis, a autorização por chamado, a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias. Antes da implantação, avaliar limites globais de requisições e proteção contra saturação de recursos. O upgrade de bancos com chamados legados requer mapeamento de usuários.
+- A etapa **18 — Autorização e permissões** segue em andamento. A Tarefa 011 aguarda revisão independente. A Tarefa 012 verificará a matriz completa de HTTP 401, 403 e 404 nos endpoints de chamados.
+- Permanecem pendentes a validação com um relay SMTP real, a recuperação de senha, a gestão administrativa de perfis, a autorização de escrita de chamados, a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias. Antes da implantação, avaliar limites globais de requisições e proteção contra saturação de recursos. O upgrade de bancos com chamados legados requer mapeamento de usuários.

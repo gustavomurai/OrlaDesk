@@ -22,7 +22,7 @@ namespace OrlaDesk.IntegrationTests.Identity;
 
 [Trait("Category", "SqlServerPhysical")]
 [Collection(SqlServerPhysicalCollection.Name)]
-public sealed class AuthenticationHttpTests(ITestOutputHelper output)
+public sealed partial class AuthenticationHttpTests(ITestOutputHelper output)
 {
     private const string Prefix = "/api/auth/";
     private const string SessionCookie = "__Host-OrlaDesk.Session";

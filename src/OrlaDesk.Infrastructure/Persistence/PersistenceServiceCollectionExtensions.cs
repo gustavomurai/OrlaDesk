@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OrlaDesk.Application.Tickets;
 
 namespace OrlaDesk.Infrastructure.Persistence;
 
@@ -9,6 +10,7 @@ public static class PersistenceServiceCollectionExtensions
     public static IServiceCollection AddOrlaDeskPersistence(
         this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddScoped<ITicketReadStore, SqlServerTicketReadStore>();
         return services.AddDbContext<OrlaDeskDbContext>(options =>
         {
             var connectionString = configuration.GetConnectionString("OrlaDesk");

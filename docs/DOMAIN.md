@@ -33,7 +33,7 @@ As operações recebem um `DateTimeOffset` explícito e armazenam as datas em UT
 
 ## Decisões pendentes
 
-- Definir quem pode atribuir, comentar e mover chamados, além das regras de visibilidade.
+- Definir quem pode atribuir, comentar e mover chamados. As consultas aplicam a matriz de visibilidade para leitura aprovada. [Autorização de leitura](AUTHORIZATION.md)
 - Integrar comentários ao fluxo de chamados e definir os autores e demais eventos de histórico, incluindo abertura e atribuição.
 - Definir como os casos de uso respondem a conflitos de concorrência. A atomicidade e a ordenação foram exercitadas em SQL Server real. [Persistência relacional](PERSISTENCE.md)
 - Definir prazos, calendário e regras de cálculo de SLA para as quatro prioridades.

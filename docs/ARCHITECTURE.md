@@ -15,6 +15,10 @@ O OrlaDesk adota um monólito em camadas com um único processo de aplicação. 
 
 As referências seguem da API para aplicação e infraestrutura, e dessas camadas em direção ao domínio. A infraestrutura referencia a aplicação para implementar os contratos dos casos de uso conforme surgirem. O domínio permanece independente de HTTP, EF Core e ASP.NET Core Identity. Os projetos de teste dependem dos projetos de produção que exercitam.
 
+A aplicação define o contexto de acesso a chamados e o contrato para obtê-lo. A API implementa esse contrato com a identidade da requisição e o usa na política `TicketRead`. Os casos de uso podem consumir o contexto sem depender do ASP.NET Core ou do Identity. [Autorização de leitura](AUTHORIZATION.md)
+
+Nos endpoints de chamados, a API aplica a política, recebe os parâmetros e converte os resultados em respostas HTTP. A Application valida a paginação e o contexto e coordena as consultas por meio de `ITicketReadStore`. A infraestrutura aplica o escopo e projeta os modelos de leitura em consultas EF Core no SQL Server. [Consultas protegidas](AUTHORIZATION.md#consultas-http)
+
 ## Estrutura inicial
 
 ```text

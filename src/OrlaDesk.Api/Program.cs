@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using OrlaDesk.Api.Security;
+using OrlaDesk.Application.Tickets;
 using OrlaDesk.Infrastructure.Identity;
 using OrlaDesk.Infrastructure.Persistence;
 
@@ -11,6 +12,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddOrlaDeskPersistence(builder.Configuration);
 builder.Services.AddOrlaDeskIdentity();
+builder.Services.AddScoped<TicketQueries>();
 
 var app = builder.Build();
 
