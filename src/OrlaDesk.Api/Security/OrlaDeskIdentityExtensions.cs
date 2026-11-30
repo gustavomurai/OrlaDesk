@@ -15,6 +15,7 @@ public static class OrlaDeskIdentityExtensions
     public const string ManageRolesPolicy = "ManageRoles";
     public const string TicketReadPolicy = "TicketRead";
     public const string TicketCreatePolicy = "TicketCreate";
+    public const string TicketCommentPolicy = "TicketComment";
     internal const string AntiforgeryRateLimit = "Antiforgery";
     internal const string RegistrationRateLimit = "Registration";
     internal const string ConfirmationRateLimit = "Confirmation";
@@ -81,7 +82,8 @@ public static class OrlaDeskIdentityExtensions
         services.AddAuthorizationBuilder()
             .AddPolicy(ManageRolesPolicy, policy => policy.RequireAuthenticatedUser().RequireRole(IdentityRoles.Admin))
             .AddPolicy(TicketReadPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new TicketReadRequirement()))
-            .AddPolicy(TicketCreatePolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new TicketCreateRequirement()));
+            .AddPolicy(TicketCreatePolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new TicketCreateRequirement()))
+            .AddPolicy(TicketCommentPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new TicketReadRequirement()));
 
         services.AddRateLimiter(options =>
         {

@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using OrlaDesk.Application.Tickets;
-using OrlaDesk.Domain.Tickets;
 
 namespace OrlaDesk.Infrastructure.Persistence;
 
@@ -9,7 +8,7 @@ public sealed class SqlServerTicketReadStore(OrlaDeskDbContext database) : ITick
     public async Task<TicketPage> ListAsync(
         TicketAccessContext access, TicketPageRequest page, CancellationToken cancellationToken)
     {
-        var visibleTickets = VisibleTickets(access);
+        var visibleTickets = database.Tickets.AsNoTracking().VisibleTo(access);
         var totalCount = await visibleTickets.CountAsync(cancellationToken);
         if (page.Offset >= totalCount)
         {
@@ -29,22 +28,10 @@ public sealed class SqlServerTicketReadStore(OrlaDeskDbContext database) : ITick
     }
 
     public Task<TicketDetails?> FindAsync(TicketAccessContext access, Guid id, CancellationToken cancellationToken) =>
-        VisibleTickets(access)
+        database.Tickets.AsNoTracking().VisibleTo(access)
             .Where(ticket => ticket.Id == id)
             .Select(ticket => new TicketDetails(
                 ticket.Id, ticket.Title, ticket.Description, ticket.Priority, ticket.Status,
                 ticket.CreatedAt, ticket.UpdatedAt))
             .SingleOrDefaultAsync(cancellationToken);
-
-    private IQueryable<Ticket> VisibleTickets(TicketAccessContext access)
-    {
-        var tickets = database.Tickets.AsNoTracking();
-        return access.ReadScope switch
-        {
-            TicketReadScope.OwnTickets when access.UserId != Guid.Empty =>
-                tickets.Where(ticket => ticket.RequesterId == access.UserId),
-            TicketReadScope.AllTickets when access.UserId != Guid.Empty => tickets,
-            _ => throw new ArgumentOutOfRangeException(nameof(access), "A valid ticket access context is required.")
-        };
-    }
 }

@@ -49,7 +49,21 @@ O corpo JSON aceita somente `title` e `description`. O título deve ter de 5 a 1
 
 Depois de gravar no SQL Server, a API retorna `201 Created` com `Location` apontando para `GET /api/tickets/{id}` e o mesmo conjunto de campos do detalhe. Uma sessão ausente ou recusada recebe `401`. Validação do corpo ou do antiforgery gera `400`. Essas falhas e as proibições usam ProblemDetails. Os limites de requisições atuais se aplicam às rotas de identidade.
 
-A gestão administrativa de perfis, as demais permissões de escrita e os eventos adicionais do histórico permanecem para etapas posteriores.
+A gestão administrativa de perfis, a atribuição, as transições e os eventos adicionais do histórico permanecem para etapas posteriores.
+
+## Comentários
+
+Os GETs de comentários aplicam `TicketRead`, e o POST aplica `TicketComment`. O servidor reutiliza o escopo do chamado pai para as três operações. `Requester` acessa os próprios chamados. `Agent` e `Admin` acessam toda a fila, inclusive quando acumulam `Requester`. Todas as pessoas com acesso ao chamado leem os mesmos comentários.
+
+| Endpoint | Resposta de sucesso |
+| --- | --- |
+| `GET /api/tickets/{ticketId}/comments` | `200` com `items`, `page`, `pageSize` e `totalCount`. Os padrões são 1 e 20, com limite de 100 itens por página. A ordem é `CreatedAt ASC, Id ASC`. |
+| `GET /api/tickets/{ticketId}/comments/{commentId}` | `200` com o comentário vinculado ao chamado informado. |
+| `POST /api/tickets/{ticketId}/comments` | `201` com o comentário e `Location` para o GET individual. O corpo aceita somente `body`. O servidor determina o autor e a data UTC. O POST exige cookie do Identity e antiforgery. |
+
+O comentário público contém `id`, `body`, `createdAt` e `author`, com `isCurrentUser` relativo ao usuário da requisição e `type` igual a `requester` quando o autor é o solicitante do chamado. Os demais autores aparecem como `support`. A comparação usa o vínculo com o chamado e preserva o tipo quando os papéis da conta mudam. E-mail, nome de usuário e identificador interno ficam na persistência.
+
+As respostas usam `Cache-Control: no-store`. As falhas usam ProblemDetails. Sessão ausente ou recusada recebe `401`, e uma identidade autenticada sem contexto válido recebe `403`. IDs, paginação, corpo ou antiforgery inválidos recebem `400`. Chamado ausente ou fora do escopo recebe o mesmo `404`, assim como comentário ausente ou vinculado a outro chamado. A inclusão em chamado visível e resolvido recebe `409`. A leitura dos comentários existentes continua disponível. [Persistência relacional](PERSISTENCE.md)
 
 ## Verificação HTTP
 

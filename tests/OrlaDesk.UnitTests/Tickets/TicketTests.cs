@@ -4,6 +4,28 @@ namespace OrlaDesk.UnitTests.Tickets;
 
 public sealed class TicketTests
 {
+    [Theory]
+    [InlineData(TicketStatus.Open, true)]
+    [InlineData(TicketStatus.InProgress, true)]
+    [InlineData(TicketStatus.WaitingForCustomer, true)]
+    [InlineData(TicketStatus.Resolved, false)]
+    public void CommentEligibilityDependsOnTheCurrentStatus(TicketStatus status, bool allowed)
+    {
+        var now = DateTimeOffset.UnixEpoch;
+        var ticket = new Ticket("Demo ticket", "A fictitious request.", TicketPriority.Medium, Guid.NewGuid(), now);
+        if (status != TicketStatus.Open)
+        {
+            ticket.ChangeStatus(TicketStatus.InProgress, now);
+        }
+
+        if (status is TicketStatus.WaitingForCustomer or TicketStatus.Resolved)
+        {
+            ticket.ChangeStatus(status, now);
+        }
+
+        Assert.Equal(allowed, ticket.CanAcceptComments());
+    }
+
     private static readonly Guid RequesterId = Guid.Parse("10000000-0000-0000-0000-000000000001");
     private static readonly Guid AssigneeId = Guid.Parse("10000000-0000-0000-0000-000000000002");
     private static readonly DateTimeOffset OpenedAt = new(2026, 11, 28, 9, 0, 0, TimeSpan.FromHours(-3));

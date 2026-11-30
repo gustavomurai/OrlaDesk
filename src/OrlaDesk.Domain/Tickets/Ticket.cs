@@ -55,6 +55,8 @@ public sealed class Ticket
     public DateTimeOffset UpdatedAt { get; private set; }
     public IReadOnlyList<TicketHistoryEntry> History => _history.OrderBy(entry => entry.Sequence).ToList().AsReadOnly();
 
+    public bool CanAcceptComments() => Status != TicketStatus.Resolved;
+
     public void ChangeStatus(TicketStatus nextStatus, DateTimeOffset changedAt)
     {
         if (!Enum.IsDefined(nextStatus))

@@ -12,6 +12,7 @@ public static class PersistenceServiceCollectionExtensions
     {
         services.AddScoped<ITicketReadStore, SqlServerTicketReadStore>();
         services.AddScoped<ITicketWriteStore, SqlServerTicketWriteStore>();
+        services.AddScoped<ITicketCommentStore, SqlServerTicketCommentStore>();
         return services.AddDbContext<OrlaDeskDbContext>(options =>
         {
             var connectionString = configuration.GetConnectionString("OrlaDesk");

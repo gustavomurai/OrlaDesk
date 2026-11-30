@@ -43,6 +43,15 @@ public sealed class TicketCommentTests
     }
 
     [Fact]
+    public void BodyLimitCountsUtf16CodeUnits()
+    {
+        var body = string.Concat(Enumerable.Repeat("\U0001F680", 1000));
+        Assert.Equal(body, new TicketComment(TicketId, AuthorId, body, CommentedAt).Body);
+        Assert.Throws<ArgumentOutOfRangeException>("body",
+            () => new TicketComment(TicketId, AuthorId, body + "x", CommentedAt));
+    }
+
+    [Fact]
     public void RejectsEmptyTicketOrAuthorIds()
     {
         const string body = "A falha persiste na demonstração.";

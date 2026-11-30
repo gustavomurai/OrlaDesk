@@ -79,8 +79,13 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 
 - A Tarefa 013, primeira tarefa da **etapa 19**, implementa a abertura de chamados. `TicketCreate` exige o perfil `Requester` e usa o identificador da mesma identidade autenticada. O solicitante que acumula outros perfis pode criar chamados em nome próprio. A autorização de leitura segue a matriz da etapa 18. [Autorização de chamados](docs/AUTHORIZATION.md)
 - O servidor cria chamados com prioridade `Medium`, estado `Open`, responsável nulo e datas em UTC. O solicitante e a data de criação registram a autoria e o instante da abertura. A definição dos eventos adicionais de histórico fica para uma etapa posterior.
-- A Tarefa 013 recebeu aprovação técnica na revisão independente do ChatGPT, sem correções bloqueantes. A tarefa aguarda publicação. [Registro das verificações](PROGRESS.md#verificações-da-tarefa-013--30112026)
-- Após a publicação da Tarefa 013, a próxima atividade será a **Tarefa 014 — Comentários**. A etapa 19 continuará em andamento até a conclusão das demais tarefas e a revisão final.
+- A Tarefa 013 recebeu aprovação técnica na revisão independente do ChatGPT, sem correções bloqueantes, e foi publicada em `origin/main` no commit `51a6fbf`. [Registro das verificações](PROGRESS.md#verificações-da-tarefa-013--30112026)
+
+## Decisões dos comentários de chamados
+
+- A **Tarefa 014 — Comentários** implementa a inclusão e leitura de comentários compartilhados e imutáveis. O escopo é o do chamado pai. O contrato expõe o vínculo do autor com a conta autenticada e com o solicitante do chamado por `author.isCurrentUser` e `author.type`. [Autorização de chamados](docs/AUTHORIZATION.md)
+- A inclusão usa `RepeatableRead` para proteger a verificação de estado até confirmar a inserção. A listagem usa o índice existente em `TicketId` e pagina em ordem cronológica com desempate pelo ID. [Persistência relacional](docs/PERSISTENCE.md)
+- A Tarefa 014 recebeu aprovação técnica na revisão independente do ChatGPT, sem defeitos bloqueantes, e aguarda commit e push. A etapa 19 segue em andamento até a conclusão das demais tarefas e a revisão final. [Registro das verificações](PROGRESS.md#verificações-da-tarefa-014--30112026)
 
 ## Decisões pendentes
 
@@ -96,6 +101,8 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 
 ## Melhorias posteriores
 
+- Definir uma identificação pública dos atendentes nos comentários que preserve a privacidade das contas.
+- Validar explicitamente `Open`, `InProgress` e `WaitingForCustomer` como estados permitidos para novos comentários.
 - Exportação CSV, notificações internas de vencimento e refinamento visual.
 - Docker e Docker Compose para execução conteinerizada.
 - Avaliação opcional de IA para classificação de chamados.
