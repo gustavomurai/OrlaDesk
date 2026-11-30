@@ -130,12 +130,14 @@
 - A execução física confirmou `.\SQLEXPRESS/master` antes de usar os bancos `OrlaDesk_Test_<guid>`. A exceção de confiança no certificado foi limitada ao processo. A regressão verificou `AUTO_CLOSE` desativado no descartável. Os relatórios registraram a remoção verificada de todos os bancos criados, incluindo os 27 da execução final. `OrlaDesk_Dev` ficou fora do teste e as migrations foram preservadas.
 - `git diff --check` passou. A revisão do diff e de `git status --short` confirmou alterações limitadas ao cache das respostas, aos testes e à documentação, com as dependências e a matriz de permissões preservadas.
 
-## Encerramento técnico da etapa 18
+## Encerramento do Dia 3 e do Dia 3 Plus — 30/11/2026
 
-- O desenvolvedor confirmou a aprovação independente da Tarefa 012 pelo ChatGPT. A etapa **18 — Autorização e permissões** está tecnicamente concluída. O versionamento aguarda aprovação do diff documental.
+- O desenvolvedor confirmou a aprovação independente da Tarefa 012 pelo ChatGPT. A etapa **18 — Autorização e permissões** foi concluída e publicada em `origin/main` no commit `8aa88b6dd2eaf058a020dd22806bc3ce5f32ef86`. A inspeção local confirmou `main` e `origin/main` nesse commit antes da atualização documental.
+- O progresso confirmado é de **18/30 etapas (60%)** no OrlaDesk e **18/50 etapas (36%)** no roadmap geral. A última validação, registrada na Tarefa 012, aprovou **149 testes**.
 
 ## Limitações e próximo passo
 
+- A próxima atividade é a **etapa 19**, conforme o planejamento existente.
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
 - As sessões ficam em memória por instância e são encerradas quando o processo reinicia. Os fluxos HTTP foram validados no host de testes e a validação em navegador real permanece pendente. A implantação com múltiplas instâncias requer armazenamento compartilhado de sessões e persistência protegida das chaves de Data Protection.
 - Permanecem pendentes a validação com um relay SMTP real, a recuperação de senha, a gestão administrativa de perfis e a autorização de escrita de chamados. Antes da implantação, avaliar limites globais de requisições e proteção contra saturação de recursos. O upgrade de bancos com chamados legados requer mapeamento de usuários.

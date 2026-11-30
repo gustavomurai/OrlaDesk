@@ -70,6 +70,12 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 - A matriz de leitura aprovada restringe `Requester` aos próprios chamados e permite que `Agent` e `Admin` consultem toda a fila da organização demonstrativa. Perfis reconhecidos acumulam permissões. [Autorização de leitura](docs/AUTHORIZATION.md)
 - A etapa **18 — Autorização e permissões** está tecnicamente concluída. As Tarefas 010 e 011 foram aprovadas e a Tarefa 012 recebeu aprovação na revisão independente pelo ChatGPT. Os endpoints aplicam `TicketRead` e o escopo nas consultas ao SQL Server. A Tarefa 012 validou autorização HTTP, sessões, antiforgery e privacidade. [Resultados da validação](PROGRESS.md#verificações-da-tarefa-012--30112026)
 
+## Encerramento do Dia 3 e do Dia 3 Plus — 30/11/2026
+
+- A etapa **18 — Autorização e permissões** foi publicada em `origin/main` no commit `8aa88b6dd2eaf058a020dd22806bc3ce5f32ef86`.
+- O progresso chegou a **18/30 etapas (60%)** no OrlaDesk e **18/50 etapas (36%)** no roadmap geral. A última validação registrou **149 testes aprovados**. [Registro de progresso](PROGRESS.md#encerramento-do-dia-3-e-do-dia-3-plus--30112026)
+- A próxima atividade é a **etapa 19**, conforme o planejamento existente.
+
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
