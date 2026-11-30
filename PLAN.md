@@ -68,14 +68,14 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 ## Decisões de autorização de chamados
 
 - A matriz de leitura aprovada restringe `Requester` aos próprios chamados e permite que `Agent` e `Admin` consultem toda a fila da organização demonstrativa. Perfis reconhecidos acumulam permissões. [Autorização de leitura](docs/AUTHORIZATION.md)
-- A etapa 18 segue em andamento. A Tarefa 010 foi aprovada na revisão independente. A Tarefa 011 aplica `TicketRead` e o escopo às consultas dos endpoints reais e aguarda revisão independente. A Tarefa 012 cobre a matriz de respostas HTTP 401, 403 e 404.
+- A etapa **18 — Autorização e permissões** está tecnicamente concluída. As Tarefas 010 e 011 foram aprovadas e a Tarefa 012 recebeu aprovação na revisão independente pelo ChatGPT. Os endpoints aplicam `TicketRead` e o escopo nas consultas ao SQL Server. A Tarefa 012 validou autorização HTTP, sessões, antiforgery e privacidade. [Resultados da validação](PROGRESS.md#verificações-da-tarefa-012--30112026)
 
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
 - Definir as permissões de escrita dos chamados e o fluxo administrativo para gerir perfis após o primeiro administrador.
 - Validar a entrega com um relay SMTP real e implementar a recuperação de senha.
-- Integrar o frontend aos endpoints de sessão na mesma origem HTTPS e definir a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias.
+- Integrar o frontend aos endpoints de sessão na mesma origem HTTPS e validar os fluxos em navegador real. As sessões ficam em memória por instância. A implantação com múltiplas instâncias requer armazenamento compartilhado de sessões e persistência protegida das chaves de Data Protection.
 - Avaliar os limites globais de requisições e a proteção contra saturação de recursos antes da implantação.
 - Definir os demais eventos e os autores que devem aparecer no histórico e o tratamento de conflitos de gravação nos casos de uso.
 - Definir prazos por prioridade, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.

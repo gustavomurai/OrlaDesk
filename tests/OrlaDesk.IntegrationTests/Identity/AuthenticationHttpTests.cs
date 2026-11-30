@@ -341,6 +341,10 @@ public sealed partial class AuthenticationHttpTests(ITestOutputHelper output)
         var current = await session.Content.ReadFromJsonAsync<SessionResponse>();
         Assert.Equal(email, current!.Email);
         Assert.Equal(IdentityRoles.Requester, Assert.Single(current.Roles));
+        using var permittedTickets = await client.GetAsync("/api/tickets");
+        Assert.Equal(HttpStatusCode.OK, permittedTickets.StatusCode);
+        await AssertRejectedTicketCookie(replay, SessionCookie + "=invalid-test-cookie");
+        await AssertRejectedTicketCookie(replay, cookie.Split(';')[0].Insert(SessionCookie.Length + 1, "A"));
 
         using var staleCsrf = await Post(client, "logout", null, anonymousToken);
         Assert.Equal(HttpStatusCode.BadRequest, staleCsrf.StatusCode);
@@ -358,11 +362,22 @@ public sealed partial class AuthenticationHttpTests(ITestOutputHelper output)
         replayRequest.Headers.Add("Cookie", cookie.Split(';')[0]);
         using var replayResponse = await replay.SendAsync(replayRequest);
         Assert.Equal(HttpStatusCode.Unauthorized, replayResponse.StatusCode);
+        await AssertRejectedTicketCookie(replay, cookie.Split(';')[0]);
+        using var survivingTickets = await other.GetAsync("/api/tickets");
+        Assert.Equal(HttpStatusCode.OK, survivingTickets.StatusCode);
 
         using var expiredCsrf = await Post(client, "login", new { email, password }, authenticatedToken);
         Assert.Equal(HttpStatusCode.BadRequest, expiredCsrf.StatusCode);
         using var relogin = await Post(client, "login", new { email, password }, await GetToken(client));
         Assert.Equal(HttpStatusCode.NoContent, relogin.StatusCode);
+    }
+
+    private static async Task AssertRejectedTicketCookie(HttpClient client, string cookie)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/tickets");
+        request.Headers.Add("Cookie", cookie);
+        using var response = await client.SendAsync(request);
+        await ReadTicketProblem(response, HttpStatusCode.Unauthorized);
     }
 
     [SqlServerFact]
@@ -534,12 +549,15 @@ public sealed partial class AuthenticationHttpTests(ITestOutputHelper output)
             });
         }
 
-        internal HttpClient NewClient(bool handleCookies = true) => CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false,
-            HandleCookies = handleCookies
-        });
+        internal HttpClient NewClient(bool handleCookies = true) => NewClient(this, handleCookies);
+
+        internal HttpClient NewClient(WebApplicationFactory<Program> factory, bool handleCookies = true) =>
+            factory.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost"),
+                AllowAutoRedirect = false,
+                HandleCookies = handleCookies
+            });
     }
 
     private sealed class TestMailSender : IConfirmationEmailSender

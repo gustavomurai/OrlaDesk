@@ -49,9 +49,15 @@ O cookie `__Host-OrlaDesk.Session` é `HttpOnly`, `Secure` e `SameSite=Lax`, com
 
 Busque o token em `GET /api/auth/antiforgery` antes da primeira operação de escrita e envie-o no cabeçalho `X-CSRF-TOKEN`. Login e logout descartam o cookie antiforgery. O cliente deve buscar um novo token após cada sucesso nesses endpoints.
 
+Os testes HTTP verificam que cadastro, confirmação, login e logout exigem o par de token válido e cookie correspondente. Uma requisição com `Origin` externa e token sem o cookie associado recebeu `400` sem autorização CORS. O host de testes verifica a resposta do servidor e os atributos dos cookies. O comportamento de um navegador entre origens fica para a integração com o frontend. As consultas de chamados usam a sessão autenticada e dispensam o token antiforgery.
+
 O cookie referencia um ticket em uma cache dedicada do processo, com limite de 2.048 sessões e 16 KiB por ticket serializado. Em capacidade máxima, novas sessões recebem `503` e as ativas são preservadas. A renovação respeita a expiração original. Renovação e remoção são serializadas, de modo que um ticket removido por logout não volte à cache. Uma requisição que já carregou o ticket antes do logout pode terminar. As outras sessões permanecem independentes. [Limites de cache em memória](https://learn.microsoft.com/pt-br/aspnet/core/performance/caching/memory?view=aspnetcore-10.0)
 
 Reiniciar o processo encerra os tickets. Uma implantação com múltiplas instâncias exigirá um armazenamento de tickets compartilhado e chaves de Data Protection persistidas e protegidas. Esta etapa usa a proteção e o intervalo padrão de revalidação do carimbo do Identity. Configure o armazenamento de chaves conforme o ambiente antes da implantação. [Antiforgery no ASP.NET Core](https://learn.microsoft.com/pt-br/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0)
+
+Os testes HTTP confirmam a recusa de cookies inválidos, adulterados, expirados ou revogados e a continuidade de outra sessão após logout. Após o provisionamento do primeiro administrador, a sessão antiga mantém os perfis originais até a revalidação do carimbo. A próxima requisição que alcança essa revalidação rejeita a sessão antiga, e um novo login recebe o perfil atualizado. Os testes avançam o relógio do Identity e do cookie no host de teste, com os intervalos configurados.
+
+Os desafios e as proibições do cookie retornam `Cache-Control: no-store` com `401` e `403`. Nos fluxos exercitados em `Production`, a captura dos logs da aplicação confirmou a ausência dos valores fictícios de senha, token de confirmação, tokens antiforgery e cookies. Configurações de logging de proxies e de implantação ficam fora dessa execução.
 
 ## Migration e dados existentes
 

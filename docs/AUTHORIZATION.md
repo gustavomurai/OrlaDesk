@@ -43,4 +43,17 @@ O EF Core executa o filtro, a contagem e a paginação no banco. As consultas pr
 
 ## Limites e próximos passos
 
-`TicketRead` concede somente permissões de leitura. A Tarefa 012 vai verificar a matriz completa de respostas HTTP 401, 403 e 404. A gestão de perfis e as permissões de escrita seguem pendentes.
+`TicketRead` concede somente permissões de leitura. A gestão de perfis e as permissões de escrita seguem pendentes.
+
+## Verificação HTTP
+
+| Sessão | Listagem | Detalhe |
+| --- | --- | --- |
+| Anônima ou com cookie recusado | `401` | `401` |
+| Autenticada sem perfil reconhecido | `403` | `403` |
+| `Requester` | `200`, com itens e total próprios | `200` para chamado próprio, `404` para chamado de terceiro ou inexistente |
+| `Agent`, `Admin` e as combinações aprovadas | `200`, com itens e total da fila | `200` para chamados da fila, atribuídos ou sem responsável |
+
+Os testes usam o host real com cookies emitidos pelo Identity. As requisições anônimas ou sem perfil reconhecido são recusadas sem redirecionamento e sem consulta à tabela de chamados. Os dois cenários de `404` retornam o mesmo contrato ProblemDetails, com identificador de rastreamento próprio de cada requisição. Cabeçalhos, corpo e parâmetros de identidade fornecidos pelo cliente ficam fora da decisão de acesso. Uma sessão apenas com `Agent` recebe `403` na política `ManageRoles`.
+
+Os testes verificam a lista de campos permitidos nos DTOs, o controle de cache e a resposta genérica `500` no ambiente `Production` em caso de exceção na consulta. A revisão usou como referência autenticação, sessão, autorização, CSRF, proteção de dados, logging e tratamento de erros do ASVS 5.0.0. [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en)

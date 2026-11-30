@@ -121,8 +121,21 @@
 - A conexão de manutenção foi verificada em `.\SQLEXPRESS/master` com autenticação integrada e criptografia. A exceção de confiança do certificado foi limitada aos processos de teste e verificação. O fixture confirmou a remoção dos 24 descartáveis. `OrlaDesk_Dev` e os arquivos de migration foram preservados. O relatório local com o SQL capturado está em `artifacts/task011-tests/sqlserver.trx`.
 - A revisão do diff conferiu as dependências entre camadas, a origem do contexto, o filtro SQL e a minimização dos dados de resposta. `git diff --check` passou.
 
+## Verificações da Tarefa 012 — 30/11/2026
+
+- Os commits `2f07958` e `0f4e1d8` estavam no histórico local. A matriz HTTP passou com cookies reais do Identity. Os testes confirmaram `401` sem sessão e `403` sem perfil reconhecido, ambos sem consulta à tabela de chamados. Confirmaram também `200` conforme o escopo, o mesmo contrato de `404` para chamados inexistentes e fora do escopo e a separação entre `TicketRead` e `ManageRoles`. [Matriz e privacidade](docs/AUTHORIZATION.md#verificação-http)
+- Os testes focados identificaram duas lacunas de cache. Os eventos do cookie agora adicionam `no-store` às respostas `401` e `403`, e o filtro de cache de chamados roda antes da validação automática dos parâmetros que pode gerar `400`. A matriz passou após os ajustes.
+- A suíte confirmou revogação após logout, isolamento entre sessões, recusa de cookies inválidos e adulterados, expiração e revalidação por mudança do carimbo de segurança com relógio de teste. As quatro operações de escrita de identidade exigiram token antiforgery válido e cookie associado. Em `Production`, exceções de consulta retornaram `500` genérico e os valores sensíveis fictícios exercitados ficaram ausentes dos logs capturados. [Identidade e sessão](docs/IDENTITY.md)
+- `dotnet build OrlaDesk.slnx --no-restore` compilou os seis projetos com zero avisos e zero erros. A execução final aprovou **149 testes**, com 62 unitários, 60 de integração sem banco físico e 27 físicos, zero falhas e zero ignorados. O relatório final está em `artifacts/task012-tests/sqlserver-final.trx`.
+- A execução física confirmou `.\SQLEXPRESS/master` antes de usar os bancos `OrlaDesk_Test_<guid>`. A exceção de confiança no certificado foi limitada ao processo. A regressão verificou `AUTO_CLOSE` desativado no descartável. Os relatórios registraram a remoção verificada de todos os bancos criados, incluindo os 27 da execução final. `OrlaDesk_Dev` ficou fora do teste e as migrations foram preservadas.
+- `git diff --check` passou. A revisão do diff e de `git status --short` confirmou alterações limitadas ao cache das respostas, aos testes e à documentação, com as dependências e a matriz de permissões preservadas.
+
+## Encerramento técnico da etapa 18
+
+- O desenvolvedor confirmou a aprovação independente da Tarefa 012 pelo ChatGPT. A etapa **18 — Autorização e permissões** está tecnicamente concluída. O versionamento aguarda aprovação do diff documental.
+
 ## Limitações e próximo passo
 
 - O serviço do SQL Server tem inicialização manual. Docker e WSL ainda não estão configurados.
-- A etapa **18 — Autorização e permissões** segue em andamento. A Tarefa 011 aguarda revisão independente. A Tarefa 012 verificará a matriz completa de HTTP 401, 403 e 404 nos endpoints de chamados.
-- Permanecem pendentes a validação com um relay SMTP real, a recuperação de senha, a gestão administrativa de perfis, a autorização de escrita de chamados, a persistência protegida das chaves de Data Protection e a estratégia de sessões para múltiplas instâncias. Antes da implantação, avaliar limites globais de requisições e proteção contra saturação de recursos. O upgrade de bancos com chamados legados requer mapeamento de usuários.
+- As sessões ficam em memória por instância e são encerradas quando o processo reinicia. Os fluxos HTTP foram validados no host de testes e a validação em navegador real permanece pendente. A implantação com múltiplas instâncias requer armazenamento compartilhado de sessões e persistência protegida das chaves de Data Protection.
+- Permanecem pendentes a validação com um relay SMTP real, a recuperação de senha, a gestão administrativa de perfis e a autorização de escrita de chamados. Antes da implantação, avaliar limites globais de requisições e proteção contra saturação de recursos. O upgrade de bancos com chamados legados requer mapeamento de usuários.

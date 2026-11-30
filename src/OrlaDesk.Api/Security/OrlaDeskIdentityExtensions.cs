@@ -90,6 +90,7 @@ public static class OrlaDeskIdentityExtensions
 
     private static Task SetStatus(RedirectContext<CookieAuthenticationOptions> context, int status)
     {
+        context.Response.Headers.CacheControl = "no-store";
         context.Response.StatusCode = status;
         return Task.CompletedTask;
     }

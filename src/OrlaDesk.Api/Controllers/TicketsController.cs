@@ -8,7 +8,8 @@ namespace OrlaDesk.Api.Controllers;
 [ApiController]
 [Route("api/tickets")]
 [Authorize(Policy = OrlaDeskIdentityExtensions.TicketReadPolicy)]
-[ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+// Set cache headers before automatic model validation can return a 400 response.
+[ResponseCache(Location = ResponseCacheLocation.None, NoStore = true, Order = int.MinValue)]
 public sealed class TicketsController(TicketQueries queries) : ControllerBase
 {
     [HttpGet]
