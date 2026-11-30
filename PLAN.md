@@ -74,12 +74,18 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 
 - A etapa **18 — Autorização e permissões** foi publicada em `origin/main` no commit `8aa88b6dd2eaf058a020dd22806bc3ce5f32ef86`.
 - O progresso chegou a **18/30 etapas (60%)** no OrlaDesk e **18/50 etapas (36%)** no roadmap geral. A última validação registrou **149 testes aprovados**. [Registro de progresso](PROGRESS.md#encerramento-do-dia-3-e-do-dia-3-plus--30112026)
-- A próxima atividade é a **etapa 19**, conforme o planejamento existente.
+
+## Decisões da abertura de chamados
+
+- A Tarefa 013, primeira tarefa da **etapa 19**, implementa a abertura de chamados. `TicketCreate` exige o perfil `Requester` e usa o identificador da mesma identidade autenticada. O solicitante que acumula outros perfis pode criar chamados em nome próprio. A autorização de leitura segue a matriz da etapa 18. [Autorização de chamados](docs/AUTHORIZATION.md)
+- O servidor cria chamados com prioridade `Medium`, estado `Open`, responsável nulo e datas em UTC. O solicitante e a data de criação registram a autoria e o instante da abertura. A definição dos eventos adicionais de histórico fica para uma etapa posterior.
+- A Tarefa 013 recebeu aprovação técnica na revisão independente do ChatGPT, sem correções bloqueantes. A tarefa aguarda publicação. [Registro das verificações](PROGRESS.md#verificações-da-tarefa-013--30112026)
+- Após a publicação da Tarefa 013, a próxima atividade será a **Tarefa 014 — Comentários**. A etapa 19 continuará em andamento até a conclusão das demais tarefas e a revisão final.
 
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
-- Definir as permissões de escrita dos chamados e o fluxo administrativo para gerir perfis após o primeiro administrador.
+- Definir as permissões para as demais operações de escrita dos chamados e o fluxo administrativo para gerir perfis após o primeiro administrador.
 - Validar a entrega com um relay SMTP real e implementar a recuperação de senha.
 - Integrar o frontend aos endpoints de sessão na mesma origem HTTPS e validar os fluxos em navegador real. As sessões ficam em memória por instância. A implantação com múltiplas instâncias requer armazenamento compartilhado de sessões e persistência protegida das chaves de Data Protection.
 - Avaliar os limites globais de requisições e a proteção contra saturação de recursos antes da implantação.

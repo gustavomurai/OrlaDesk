@@ -1,6 +1,6 @@
-# Autorização de leitura de chamados
+# Autorização de chamados
 
-A autenticação estabelece a identidade do usuário a partir da sessão do ASP.NET Core Identity. A autorização usa essa identidade para decidir se o usuário pode iniciar uma operação de leitura e qual conjunto de chamados pode consultar.
+A autenticação estabelece a identidade do usuário a partir da sessão do ASP.NET Core Identity. A autorização usa essa identidade para decidir se o usuário pode abrir um chamado e quais chamados pode consultar.
 
 ## Matriz aprovada
 
@@ -41,9 +41,15 @@ A Application obtém o contexto de acesso do provedor e recusa contextos ausente
 
 O EF Core executa o filtro, a contagem e a paginação no banco. As consultas projetam as colunas dos contratos, usam `AsNoTracking` e propagam o cancelamento da requisição. Contagem e página são leituras separadas. Alterações concorrentes podem mudar o total ou deslocar itens entre páginas.
 
-## Limites e próximos passos
+## Abertura de chamados
 
-`TicketRead` concede somente permissões de leitura. A gestão de perfis e as permissões de escrita seguem pendentes.
+`POST /api/tickets` exige a política `TicketCreate`, o cookie de sessão do Identity e o par de token e cookie antiforgery. Após o login, obtenha o token em `GET /api/auth/antiforgery` e envie-o em `X-CSRF-TOKEN`. A política usa o identificador válido e o perfil `Requester` da mesma identidade autenticada. Uma conta que acumula `Requester` com `Agent` ou `Admin` pode abrir chamados em nome próprio. Os perfis `Agent` e `Admin` sem `Requester` recebem `403`.
+
+O corpo JSON aceita somente `title` e `description`. O título deve ter de 5 a 150 unidades UTF-16 e a descrição de 10 a 4.000. Ambos são obrigatórios e devem conter texto além de espaços em branco. Propriedades desconhecidas no corpo geram `400`, incluindo `requesterId`, `assigneeId`, `priority` e `status`. A identidade vem da sessão. O chamado inicia com prioridade `Medium`, estado `Open`, responsável nulo e `createdAt` igual a `updatedAt` em UTC. A autoria e o instante da abertura ficam no solicitante e na data de criação gravados no chamado.
+
+Depois de gravar no SQL Server, a API retorna `201 Created` com `Location` apontando para `GET /api/tickets/{id}` e o mesmo conjunto de campos do detalhe. Uma sessão ausente ou recusada recebe `401`. Validação do corpo ou do antiforgery gera `400`. Essas falhas e as proibições usam ProblemDetails. Os limites de requisições atuais se aplicam às rotas de identidade.
+
+A gestão administrativa de perfis, as demais permissões de escrita e os eventos adicionais do histórico permanecem para etapas posteriores.
 
 ## Verificação HTTP
 
@@ -57,3 +63,5 @@ O EF Core executa o filtro, a contagem e a paginação no banco. As consultas pr
 Os testes usam o host real com cookies emitidos pelo Identity. As requisições anônimas ou sem perfil reconhecido são recusadas sem redirecionamento e sem consulta à tabela de chamados. Os dois cenários de `404` retornam o mesmo contrato ProblemDetails, com identificador de rastreamento próprio de cada requisição. Cabeçalhos, corpo e parâmetros de identidade fornecidos pelo cliente ficam fora da decisão de acesso. Uma sessão apenas com `Agent` recebe `403` na política `ManageRoles`.
 
 Os testes verificam a lista de campos permitidos nos DTOs, o controle de cache e a resposta genérica `500` no ambiente `Production` em caso de exceção na consulta. A revisão usou como referência autenticação, sessão, autorização, CSRF, proteção de dados, logging e tratamento de erros do ASVS 5.0.0. [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en)
+
+Os testes de abertura passaram com cookies reais do Identity e SQL Server descartável. Eles validaram `201` e `Location`, a matriz de perfis, os valores iniciais no banco, a visibilidade pela política de leitura e as respostas ProblemDetails para sessão ausente, perfil sem permissão, conteúdo inválido, campos manipulados e falhas de antiforgery. [Resultados da Tarefa 013](../PROGRESS.md#verificações-da-tarefa-013--30112026)
