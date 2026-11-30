@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.RateLimiting;
+using OrlaDesk.Application.Tickets;
 using OrlaDesk.Infrastructure.Identity;
 using OrlaDesk.Infrastructure.Persistence;
 
@@ -11,6 +13,7 @@ namespace OrlaDesk.Api.Security;
 public static class OrlaDeskIdentityExtensions
 {
     public const string ManageRolesPolicy = "ManageRoles";
+    public const string TicketReadPolicy = "TicketRead";
     internal const string AntiforgeryRateLimit = "Antiforgery";
     internal const string RegistrationRateLimit = "Registration";
     internal const string ConfirmationRateLimit = "Confirmation";
@@ -66,8 +69,12 @@ public static class OrlaDeskIdentityExtensions
         });
         services.Configure<MvcOptions>(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
+        services.AddHttpContextAccessor();
+        services.AddScoped<ITicketAccessContextProvider, HttpTicketAccessContextProvider>();
+        services.AddScoped<IAuthorizationHandler, TicketReadHandler>();
         services.AddAuthorizationBuilder()
-            .AddPolicy(ManageRolesPolicy, policy => policy.RequireAuthenticatedUser().RequireRole(IdentityRoles.Admin));
+            .AddPolicy(ManageRolesPolicy, policy => policy.RequireAuthenticatedUser().RequireRole(IdentityRoles.Admin))
+            .AddPolicy(TicketReadPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new TicketReadRequirement()));
 
         services.AddRateLimiter(options =>
         {

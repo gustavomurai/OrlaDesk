@@ -4,7 +4,7 @@ O ASP.NET Core Identity gerencia usuários, perfis e senhas. A entidade `Applica
 
 ## Perfis e limites da etapa
 
-A migration insere os perfis `Requester` (solicitante), `Agent` (atendente) e `Admin` (administrador), com identificadores estáveis e sem contas iniciais. O cadastro público persiste o usuário e o perfil `Requester` na mesma transação. Os DTOs rejeitam campos extras. A política `ManageRoles` exige um principal autenticado no perfil `Admin`. O fluxo administrativo de gestão de perfis e a matriz de acesso a cada chamado continuam pendentes.
+A migration insere os perfis `Requester` (solicitante), `Agent` (atendente) e `Admin` (administrador), com identificadores estáveis e sem contas iniciais. O cadastro público persiste o usuário e o perfil `Requester` na mesma transação. Os DTOs rejeitam campos extras. A política `ManageRoles` exige um principal autenticado no perfil `Admin`. O fluxo administrativo de gestão de perfis continua pendente. A política `TicketRead` usa a identidade autenticada da sessão para obter o contexto de leitura de chamados. [Autorização de leitura](AUTHORIZATION.md)
 
 ## Contrato HTTP
 
