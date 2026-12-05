@@ -15,6 +15,7 @@ builder.Services.AddOrlaDeskIdentity();
 builder.Services.AddScoped<TicketQueries>();
 builder.Services.AddScoped<TicketCreation>();
 builder.Services.AddScoped<TicketComments>();
+builder.Services.AddScoped<TicketOperations>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();

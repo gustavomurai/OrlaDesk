@@ -11,6 +11,7 @@ using Xunit.Abstractions;
 
 namespace OrlaDesk.IntegrationTests.Persistence;
 
+[Trait("Category", "SqlServerPhysical")]
 [Collection(SqlServerPhysicalCollection.Name)]
 public sealed class TicketCommentSqlServerTests(ITestOutputHelper output)
 {

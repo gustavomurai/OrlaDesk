@@ -69,6 +69,9 @@ public sealed class RelationalModelTests
     [InlineData(typeof(Ticket), nameof(Ticket.RequesterId), false)]
     [InlineData(typeof(Ticket), nameof(Ticket.AssigneeId), true)]
     [InlineData(typeof(TicketComment), nameof(TicketComment.AuthorId), false)]
+    [InlineData(typeof(TicketHistoryEntry), nameof(TicketHistoryEntry.ActorId), true)]
+    [InlineData(typeof(TicketHistoryEntry), nameof(TicketHistoryEntry.PreviousAssigneeId), true)]
+    [InlineData(typeof(TicketHistoryEntry), nameof(TicketHistoryEntry.NewAssigneeId), true)]
     public void UserIdsReferenceIdentityWithoutCascadeDelete(Type clrType, string name, bool nullable)
     {
         using var db = CreateContext();
@@ -125,7 +128,7 @@ public sealed class RelationalModelTests
         var history = db.Model.FindEntityType(typeof(TicketHistoryEntry))!;
         var comment = db.Model.FindEntityType(typeof(TicketComment))!;
         var navigation = ticket.FindNavigation(nameof(Ticket.History))!;
-        var historyIndex = Assert.Single(history.GetIndexes());
+        var historyIndex = Assert.Single(history.GetIndexes(), index => index.IsUnique);
         var counter = ticket.FindProperty("_lastHistorySequence")!;
 
         Assert.Equal("_history", navigation.GetFieldName());
@@ -177,6 +180,10 @@ public sealed class RelationalModelTests
         Assert.Contains("CONSTRAINT [CK_Tickets_Chronology] CHECK ([UpdatedAt] >= [CreatedAt])", script);
         Assert.Contains("CONSTRAINT [CK_TicketHistoryEntries_Sequence] CHECK ([Sequence] > 0)", script);
         Assert.Contains("DATEPART(TZOFFSET, [ChangedAt]) = 0", script);
+        Assert.Contains("CK_TicketHistoryEntries_Event", script);
+        Assert.Contains("[ActorId] uniqueidentifier NULL", script);
+        Assert.Contains("[Kind] int NOT NULL DEFAULT 0", script);
+        Assert.Contains("[PreviousAssigneeId] IS NOT NULL AND [NewAssigneeId] IS NOT NULL", script);
     }
 
     [Fact]
@@ -259,6 +266,11 @@ public sealed class RelationalModelTests
         where TEntity : class
     {
         var entity = db.Model.FindEntityType(typeof(TEntity))!;
+        if (typeof(TEntity) == typeof(TicketHistoryEntry))
+        {
+            properties = [.. properties, ("ActorId", null), ("Kind", TicketHistoryKind.StatusChanged),
+                ("PreviousAssigneeId", null), ("NewAssigneeId", null), ("PreviousPriority", null), ("NewPriority", null)];
+        }
         var buffer = new object?[entity.GetProperties().Count()];
         Assert.Equal(buffer.Length, properties.Length);
         foreach (var (name, value) in properties)

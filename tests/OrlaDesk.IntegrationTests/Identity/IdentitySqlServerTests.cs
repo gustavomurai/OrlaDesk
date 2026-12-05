@@ -25,7 +25,9 @@ public sealed class IdentitySqlServerTests(ITestOutputHelper output)
         await using (var previous = database.CreateContext())
         {
             Assert.EndsWith("_InitialCreate", Assert.Single(await previous.Database.GetAppliedMigrationsAsync()));
-            Assert.EndsWith("_AddIdentity", Assert.Single(await previous.Database.GetPendingMigrationsAsync()));
+            Assert.Collection(await previous.Database.GetPendingMigrationsAsync(),
+                migration => Assert.EndsWith("_AddIdentity", migration),
+                migration => Assert.EndsWith("_AddTicketOperationsHistory", migration));
             await previous.Database.MigrateAsync();
         }
 
@@ -57,7 +59,9 @@ public sealed class IdentitySqlServerTests(ITestOutputHelper output)
 
         await using var read = database.CreateContext();
         Assert.EndsWith("_InitialCreate", Assert.Single(await read.Database.GetAppliedMigrationsAsync()));
-        Assert.EndsWith("_AddIdentity", Assert.Single(await read.Database.GetPendingMigrationsAsync()));
+        Assert.Collection(await read.Database.GetPendingMigrationsAsync(),
+            migration => Assert.EndsWith("_AddIdentity", migration),
+            migration => Assert.EndsWith("_AddTicketOperationsHistory", migration));
         Assert.False(await read.Database.SqlQuery<bool>(
             $"SELECT CAST(CASE WHEN OBJECT_ID(N'dbo.AspNetUsers', N'U') IS NULL THEN 0 ELSE 1 END AS bit) AS [Value]")
             .SingleAsync());

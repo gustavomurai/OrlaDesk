@@ -8,7 +8,7 @@ O domínio de chamados está em `OrlaDesk.Domain.Tickets` e usa apenas tipos da 
 | --- | --- |
 | `Ticket` | Título, descrição, prioridade, identificador do solicitante e identificador opcional do responsável. Nasce em `Open`, com histórico vazio e a data de atualização igual à de criação. O estado só muda por `ChangeStatus`. |
 | `TicketComment` | Identificador do chamado, identificador do autor, conteúdo e data de criação. É imutável e valida seus dados na criação. O caso de uso obtém o autor da identidade autenticada e a data UTC do relógio do servidor. |
-| `TicketHistoryEntry` | Identificador do chamado, sequência por chamado, estado anterior, novo estado e data da transição. É imutável e é criado pelo chamado a cada mudança de estado aceita. A coleção pública de histórico é somente leitura e ordenada pela sequência. |
+| `TicketHistoryEntry` | Evento imutável de estado, responsável ou prioridade, com sequência por chamado, horário UTC, valores anterior/novo e autor opcional para compatibilidade com registros antigos. A coleção pública é somente leitura e ordenada pela sequência. |
 
 Cada entidade gera seu próprio `Guid`. Os identificadores de usuários também são `Guid` e são fornecidos por quem chama o domínio. `Guid.Empty` é inválido inclusive para o responsável quando informado. A ausência de responsável é representada por `null`. As FKs verificam a existência dos usuários na persistência. A aplicação deverá obter as chaves da identidade autenticada ou de uma seleção autorizada, conforme o caso de uso. [Identidade e segurança](IDENTITY.md)
 
@@ -37,7 +37,14 @@ As operações recebem um `DateTimeOffset` explícito e armazenam as datas em UT
 
 ## Decisões pendentes
 
-- Definir quem pode atribuir e mover chamados. [Autorização de chamados](AUTHORIZATION.md)
-- Definir os autores e demais eventos de histórico, incluindo abertura e atribuição.
-- Definir como os demais casos de uso respondem a conflitos de concorrência. [Persistência relacional](PERSISTENCE.md)
 - Definir prazos, calendário e regras de cálculo de SLA para as quatro prioridades.
+
+## Operações de atendimento — etapa 19
+
+`ChangeAssignee` atribui, reatribui ou remove o responsável; `ChangePriority` altera a prioridade. Ambas recebem autor não vazio e horário explícito, rejeitam dados inválidos e não geram evento nem alteram `UpdatedAt` quando o valor já é o solicitado. A elegibilidade da conta é verificada na infraestrutura, sem incorporar Identity ao domínio.
+
+As alterações efetivas de responsável, prioridade e estado compartilham o contador existente, inclusive em horários iguais. `TicketHistoryKind` usa `StatusChanged=0`, `AssigneeChanged=1` e `PriorityChanged=2`. Os novos endpoints fornecem o autor da sessão. Eventos antigos de estado mantêm autor ausente; a assinatura anterior de `ChangeStatus` continua aceita para compatibilidade. Não se cria evento retroativo nem se inventa autoria.
+
+`Resolved` continua terminal para estado e bloqueia novos comentários. Responsável e prioridade podem ser corrigidos após resolução; essas operações não reabrem o chamado. A abertura continua registrando autoria e horário no próprio chamado, sem acrescentar evento de abertura neste pacote.
+
+As operações pela API exigem `Agent` ou `Admin`, incluindo perfis acumulados. [Contratos e respostas](AUTHORIZATION.md#operações-de-atendimento-e-histórico)

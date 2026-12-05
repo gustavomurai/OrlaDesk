@@ -286,11 +286,31 @@ namespace OrlaDesk.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset>("ChangedAt")
                         .HasPrecision(7)
                         .HasColumnType("datetimeoffset(7)");
 
+                    b.Property<int>("Kind")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<Guid?>("NewAssigneeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("NewPriority")
+                        .HasColumnType("int");
+
                     b.Property<int>("NewStatus")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("PreviousAssigneeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("PreviousPriority")
                         .HasColumnType("int");
 
                     b.Property<int>("PreviousStatus")
@@ -304,14 +324,26 @@ namespace OrlaDesk.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("NewAssigneeId");
+
+                    b.HasIndex("PreviousAssigneeId");
+
                     b.HasIndex("TicketId", "Sequence")
                         .IsUnique();
 
                     b.ToTable("TicketHistoryEntries", "dbo", t =>
                         {
+                            t.HasCheckConstraint("CK_TicketHistoryEntries_Event", "([Kind] = 0 AND [PreviousStatus] <> [NewStatus] AND [PreviousPriority] IS NULL AND [NewPriority] IS NULL AND [PreviousAssigneeId] IS NULL AND [NewAssigneeId] IS NULL) OR ([Kind] = 1 AND [ActorId] IS NOT NULL AND [PreviousStatus] = [NewStatus] AND [PreviousPriority] IS NULL AND [NewPriority] IS NULL AND (([PreviousAssigneeId] IS NULL AND [NewAssigneeId] IS NOT NULL) OR ([PreviousAssigneeId] IS NOT NULL AND [NewAssigneeId] IS NULL) OR ([PreviousAssigneeId] IS NOT NULL AND [NewAssigneeId] IS NOT NULL AND [PreviousAssigneeId] <> [NewAssigneeId]))) OR ([Kind] = 2 AND [ActorId] IS NOT NULL AND [PreviousStatus] = [NewStatus] AND [PreviousPriority] IS NOT NULL AND [NewPriority] IS NOT NULL AND [PreviousPriority] <> [NewPriority] AND [PreviousAssigneeId] IS NULL AND [NewAssigneeId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_TicketHistoryEntries_Kind", "[Kind] IN (0, 1, 2)");
+
                             t.HasCheckConstraint("CK_TicketHistoryEntries_NewStatus", "[NewStatus] IN (0, 1, 2, 3)");
 
                             t.HasCheckConstraint("CK_TicketHistoryEntries_PreviousStatus", "[PreviousStatus] IN (0, 1, 2, 3)");
+
+                            t.HasCheckConstraint("CK_TicketHistoryEntries_Priorities", "([PreviousPriority] IS NULL OR [PreviousPriority] IN (0, 1, 2, 3)) AND ([NewPriority] IS NULL OR [NewPriority] IN (0, 1, 2, 3))");
 
                             t.HasCheckConstraint("CK_TicketHistoryEntries_Sequence", "[Sequence] > 0");
 
@@ -470,6 +502,21 @@ namespace OrlaDesk.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("OrlaDesk.Domain.Tickets.TicketHistoryEntry", b =>
                 {
+                    b.HasOne("OrlaDesk.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("OrlaDesk.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("NewAssigneeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("OrlaDesk.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousAssigneeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("OrlaDesk.Domain.Tickets.Ticket", null)
                         .WithMany("History")
                         .HasForeignKey("TicketId")

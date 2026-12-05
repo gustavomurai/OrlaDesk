@@ -27,7 +27,7 @@ public sealed partial class AuthenticationHttpTests
         await using var database = await SqlServerTestDatabase.CreateAsync(output);
         await using var host = new AuthHost(database);
         await using var factory = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            services.AddSingleton<TimeProvider>(new FixedTicketClock(CommentTime))));
+            ConfigureTicketClock(services, CommentTime)));
         (string Name, string[] Roles, HttpStatusCode Expected)[] members =
         [
             ("owner", [IdentityRoles.Requester, IdentityRoles.Agent], HttpStatusCode.Created),

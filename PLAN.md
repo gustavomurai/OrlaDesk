@@ -85,19 +85,37 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 
 - A **Tarefa 014 — Comentários** implementa a inclusão e leitura de comentários compartilhados e imutáveis. O escopo é o do chamado pai. O contrato expõe o vínculo do autor com a conta autenticada e com o solicitante do chamado por `author.isCurrentUser` e `author.type`. [Autorização de chamados](docs/AUTHORIZATION.md)
 - A inclusão usa `RepeatableRead` para proteger a verificação de estado até confirmar a inserção. A listagem usa o índice existente em `TicketId` e pagina em ordem cronológica com desempate pelo ID. [Persistência relacional](docs/PERSISTENCE.md)
-- A Tarefa 014 recebeu aprovação técnica na revisão independente do ChatGPT, sem defeitos bloqueantes, e aguarda commit e push. A etapa 19 segue em andamento até a conclusão das demais tarefas e a revisão final. [Registro das verificações](PROGRESS.md#verificações-da-tarefa-014--30112026)
+- A Tarefa 014 recebeu aprovação técnica na revisão independente do ChatGPT, sem defeitos bloqueantes. A retomada confirmou o commit local `4a11e8f62bfff9c9da00284740ef182bf093be28` e a referência local `origin/main` nesse commit, sem confirmação atual do servidor remoto por falha de rede. O pacote posterior de atendimento e a validação física encerraram tecnicamente a etapa 19, ainda sem commit ou publicação desse pacote. [Fechamento do Dia 1](PROGRESS.md#fechamento-físico-do-dia-1--05122026)
 
 ## Decisões pendentes
 
 - Definir os detalhes do design system e as verificações de desempenho e acessibilidade adequadas aos fluxos. Avaliar a adoção de ferramentas candidatas quando houver uma necessidade concreta.
-- Definir as permissões para as demais operações de escrita dos chamados e o fluxo administrativo para gerir perfis após o primeiro administrador.
+- Definir e implementar o fluxo administrativo para gerir perfis após o primeiro administrador. As permissões de atribuição, prioridade e transição foram definidas no pacote da etapa 19 descrito abaixo.
 - Validar a entrega com um relay SMTP real e implementar a recuperação de senha.
 - Integrar o frontend aos endpoints de sessão na mesma origem HTTPS e validar os fluxos em navegador real. As sessões ficam em memória por instância. A implantação com múltiplas instâncias requer armazenamento compartilhado de sessões e persistência protegida das chaves de Data Protection.
 - Avaliar os limites globais de requisições e a proteção contra saturação de recursos antes da implantação.
-- Definir os demais eventos e os autores que devem aparecer no histórico e o tratamento de conflitos de gravação nos casos de uso.
 - Definir prazos por prioridade, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.
 - Definir campos de pesquisa, filtros e indicadores do dashboard.
 - Configurar uma instância dedicada para a suíte física no GitHub Actions e definir como carregar os dados fictícios da demonstração.
+
+## Pacote de atendimento da etapa 19 — retomada
+
+- `Agent` e `Admin`, incluindo perfis acumulados, podem atribuir, reatribuir, remover responsável e mudar prioridade/estado. Responsáveis elegíveis são contas confirmadas com `Agent` ou `Admin`. Seleção paginada expõe somente ID e rótulo pseudônimo.
+- Mudanças efetivas de responsável, prioridade e estado registram autor da sessão e horário UTC na sequência existente. Alterações de metadados sem efeito não criam eventos. `Resolved` continua terminal; correções de responsável/prioridade não reabrem o chamado.
+- O histórico usa a visibilidade do chamado pai. Eventos antigos preservam autor nulo. A única migration incremental é `20261205041400_AddTicketOperationsHistory`; nada foi aplicado em `OrlaDesk_Dev`.
+- Escrita e evento confirmam juntos; `RowVersion`, sequência única e transação protegem concorrência. Conflitos recebem `409`, sem retry automático. [Contratos](docs/AUTHORIZATION.md#operações-de-atendimento-e-histórico)
+- A categoria dos quatro testes físicos de comentários foi corrigida e os quatro foram executados e aprovados. A suíte física final aprovou 40 casos, incluindo upgrade, atomicidade e concorrência, e a limpeza dos 80 descartáveis das duas execuções reais foi conferida pelos nomes exatos. A etapa 19 está concluída tecnicamente. A abertura continua identificada no próprio chamado, sem evento retroativo. [Evidências e limites](docs/diario/01-atendimento.md#validação-física-final--05122026)
+
+## Meta acumulada de quatro dias
+
+| Dia | Entrega planejada | Meta acumulada por contagem de etapas |
+| --- | --- | --- |
+| 1 | Atendimento e histórico com validação | 70% (21/30) |
+| 2 | SLA, pesquisa, filtros e indicadores | 80% (24/30) |
+| 3 | Design system, frontend e integração das jornadas e do painel | 90% (27/30) |
+| 4 | Regressão, qualidade, CI, documentação e demonstração | 100% (30/30) |
+
+São metas solicitadas, não conclusões verificadas ou garantias de prazo. A base era 18/30 (60%); o fechamento técnico da etapa 19 elevou o resultado verificado do Dia 1 para 19/30 (63,3%). O recorte não fornece critérios ou evidências para declarar concluídas outras duas etapas além da 19; não se inventam nomes ou conclusão das etapas 20 e 21 para atingir 70%. As decisões e entregas posteriores continuam dentro do MVP aprovado, e o Dia 2 não foi iniciado.
 
 ## Melhorias posteriores
 

@@ -1,6 +1,6 @@
 # OrlaDesk
 
-**Em desenvolvimento · Fundação .NET**
+**Em desenvolvimento · Etapa 19 de atendimento e histórico validada**
 
 OrlaDesk é um projeto de portfólio em C#/.NET para demonstrar uma aplicação full stack de atendimento e gestão de SLA voltada a pequenas empresas. A demonstração usará exclusivamente dados fictícios.
 
@@ -21,6 +21,8 @@ OrlaDesk é um projeto de portfólio em C#/.NET para demonstrar uma aplicação 
 A solução .NET está organizada como um monólito em camadas, com API, aplicação, domínio e infraestrutura.
 
 ## Estado atual
+
+A API contém abertura e comentários de chamados, além das operações de atribuição, prioridade, transições e consulta ao histórico da etapa 19. O pacote foi compilado e validado: 160 casos sem banco na execução anterior e 40 físicos na execução final em SQL Server descartável, sem falhas ou ignorados nos resultados finais. A etapa 19 está concluída tecnicamente, com progresso de 19/30 (63,3%). Frontend, SLA, pesquisa/filtros, indicadores e CI seguem para as entregas correspondentes. [Evidências e limites da validação](docs/diario/01-atendimento.md#validação-física-final--05122026) · [Situação e progresso](SITUACAO_ATUAL.md) · [Contratos de atendimento](docs/AUTHORIZATION.md#operações-de-atendimento-e-histórico)
 
 A solução `OrlaDesk.slnx` usa o SDK .NET 10.0.404 ou um patch compatível. Para restaurar e compilar, execute `dotnet restore OrlaDesk.slnx` e `dotnet build OrlaDesk.slnx --no-restore` na raiz do repositório.
 

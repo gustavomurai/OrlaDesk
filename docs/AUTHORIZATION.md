@@ -49,7 +49,7 @@ O corpo JSON aceita somente `title` e `description`. O título deve ter de 5 a 1
 
 Depois de gravar no SQL Server, a API retorna `201 Created` com `Location` apontando para `GET /api/tickets/{id}` e o mesmo conjunto de campos do detalhe. Uma sessão ausente ou recusada recebe `401`. Validação do corpo ou do antiforgery gera `400`. Essas falhas e as proibições usam ProblemDetails. Os limites de requisições atuais se aplicam às rotas de identidade.
 
-A gestão administrativa de perfis, a atribuição, as transições e os eventos adicionais do histórico permanecem para etapas posteriores.
+A gestão administrativa de perfis permanece pendente. Atribuição, prioridade, transições e histórico de atendimento estão descritos abaixo.
 
 ## Comentários
 
@@ -64,6 +64,26 @@ Os GETs de comentários aplicam `TicketRead`, e o POST aplica `TicketComment`. O
 O comentário público contém `id`, `body`, `createdAt` e `author`, com `isCurrentUser` relativo ao usuário da requisição e `type` igual a `requester` quando o autor é o solicitante do chamado. Os demais autores aparecem como `support`. A comparação usa o vínculo com o chamado e preserva o tipo quando os papéis da conta mudam. E-mail, nome de usuário e identificador interno ficam na persistência.
 
 As respostas usam `Cache-Control: no-store`. As falhas usam ProblemDetails. Sessão ausente ou recusada recebe `401`, e uma identidade autenticada sem contexto válido recebe `403`. IDs, paginação, corpo ou antiforgery inválidos recebem `400`. Chamado ausente ou fora do escopo recebe o mesmo `404`, assim como comentário ausente ou vinculado a outro chamado. A inclusão em chamado visível e resolvido recebe `409`. A leitura dos comentários existentes continua disponível. [Persistência relacional](PERSISTENCE.md)
+
+## Operações de atendimento e histórico
+
+`TicketManage` exige autenticação, contexto válido de leitura e `Agent` ou `Admin`. A Application também exige `AllTickets` antes de chamar o store. `Requester` isolado não escreve nem consulta a seleção de responsáveis; combinações com perfis de atendimento mantêm essas permissões. A identidade e o horário vêm da sessão e de `TimeProvider`, nunca do corpo.
+
+| Endpoint | Entrada e sucesso |
+| --- | --- |
+| `GET /api/tickets/assignees?page=1&pageSize=20` | Lista de contas confirmadas com `Agent` ou `Admin`. Retorna apenas `id` e `label`, ordenação estável por ID, até 100 itens por página. |
+| `PUT /api/tickets/{id}/assignee` | Corpo obrigatório com `assigneeId` Guid ou `null` para remoção. `204`; conta inelegível recebe `400`. Autoatribuição é permitida quando elegível. |
+| `PUT /api/tickets/{id}/priority` | Corpo obrigatório com `priority` numérica de 0 a 3. `204`. |
+| `POST /api/tickets/{id}/transitions` | Corpo obrigatório com `status` numérico de 0 a 3. `204` somente conforme a matriz de domínio. |
+| `GET /api/tickets/{id}/history?page=1&pageSize=20` | `TicketRead` e escopo do chamado pai; `200` com `items`, `page`, `pageSize` e `totalCount`, ordenados por `sequence` crescente. |
+
+Os corpos rejeitam campos desconhecidos, inclusive autor e horário. As escritas exigem o mesmo par antiforgery dos demais Controllers. Todas as respostas usam `Cache-Control: no-store`, incluindo rejeições por antiforgery. As falhas seguem ProblemDetails: `400` para IDs, paginação, JSON, antiforgery, enumerações ou responsável inválidos; `401` sem sessão; `403` sem permissão; `404` para chamado ausente e, no histórico, fora do escopo; `409` para transição proibida ou conflito de gravação. Não há repetição automática de escrita. Após conflito, recarregar o chamado antes de decidir nova tentativa.
+
+Alterações de responsável/prioridade sem efeito retornam `204` sem evento ou atualização da data. Repetir o estado continua sendo transição inválida (`409`). Os endpoints existentes de abertura, detalhe e comentários preservam seus contratos.
+
+O histórico expõe `id` do evento, `sequence`, `kind`, `changedAt`, `actor` e valores anterior/novo correspondentes ao tipo. Campos de estado são nulos em eventos de responsável/prioridade. Pessoas aparecem somente com `label` pseudônimo estável e `isCurrentUser`; e-mails, nomes de conta e IDs internos de usuários não aparecem no histórico. Autor antigo desconhecido é `null`. Os IDs de seleção são expostos exclusivamente aos perfis de atendimento para realizar a atribuição. Os rótulos não representam nomes públicos de atendentes nem resolvem a melhoria futura de identificação pública.
+
+Os novos testes HTTP sem banco exercitam pipeline, políticas e antiforgery com principal de teste e store substituído; não validam emissão de sessões nem persistência. A suíte física final aprovou 40 casos, incluindo o cenário de atendimento com cookies reais e SQL Server descartável. O novo percurso real cobre atribuição/reatribuição por perfis de atendimento, prioridade e remoção por Agent, Open → InProgress → Resolved, rejeições e visibilidade do histórico. WaitingForCustomer, todos os cruzamentos de perfis/operações e conflito concorrente via HTTP real não foram percorridos nesse cenário; há evidências complementares nas outras camadas. [Resultados e limites](diario/01-atendimento.md#validação-física-final--05122026)
 
 ## Verificação HTTP
 

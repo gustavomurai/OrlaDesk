@@ -29,7 +29,8 @@ public sealed class SqlServerPhysicalTests(ITestOutputHelper output)
         Assert.False(autoClose);
         Assert.Collection(await db.Database.GetAppliedMigrationsAsync(),
             migration => Assert.EndsWith("_InitialCreate", migration),
-            migration => Assert.EndsWith("_AddIdentity", migration));
+            migration => Assert.EndsWith("_AddIdentity", migration),
+            migration => Assert.EndsWith("_AddTicketOperationsHistory", migration));
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.False(db.Database.HasPendingModelChanges());
         Assert.Empty(await db.Tickets.ToListAsync());

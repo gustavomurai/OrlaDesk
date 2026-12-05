@@ -57,7 +57,7 @@ public sealed class Ticket
 
     public bool CanAcceptComments() => Status != TicketStatus.Resolved;
 
-    public void ChangeStatus(TicketStatus nextStatus, DateTimeOffset changedAt)
+    public void ChangeStatus(TicketStatus nextStatus, DateTimeOffset changedAt, Guid? actorId = null)
     {
         if (!Enum.IsDefined(nextStatus))
         {
@@ -77,16 +77,60 @@ public sealed class Ticket
             throw new InvalidOperationException($"A ticket cannot transition from {Status} to {nextStatus}.");
         }
 
-        var changedAtUtc = changedAt.ToUniversalTime();
-        if (changedAtUtc < UpdatedAt)
-        {
-            throw new ArgumentOutOfRangeException(nameof(changedAt), "A status change cannot predate the last update.");
-        }
-
+        ValidateActor(actorId);
+        var changedAtUtc = ValidateChangeTime(changedAt);
         var sequence = checked(_lastHistorySequence + 1);
-        _history.Add(new TicketHistoryEntry(Id, sequence, Status, nextStatus, changedAtUtc));
+        _history.Add(new TicketHistoryEntry(Id, sequence, Status, nextStatus, changedAtUtc, actorId));
         _lastHistorySequence = sequence;
         Status = nextStatus;
         UpdatedAt = changedAtUtc;
+    }
+
+    public void ChangeAssignee(Guid? assigneeId, DateTimeOffset changedAt, Guid actorId)
+    {
+        ValidateActor(actorId);
+        if (assigneeId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(nameof(assigneeId));
+        }
+
+        var utc = ValidateChangeTime(changedAt);
+        if (AssigneeId == assigneeId) return;
+        var sequence = checked(_lastHistorySequence + 1);
+        _history.Add(new TicketHistoryEntry(Id, sequence, Status, Status, utc, actorId,
+            TicketHistoryKind.AssigneeChanged, AssigneeId, assigneeId));
+        _lastHistorySequence = sequence;
+        AssigneeId = assigneeId;
+        UpdatedAt = utc;
+    }
+
+    public void ChangePriority(TicketPriority priority, DateTimeOffset changedAt, Guid actorId)
+    {
+        ValidateActor(actorId);
+        if (!Enum.IsDefined(priority)) throw new ArgumentOutOfRangeException(nameof(priority));
+        var utc = ValidateChangeTime(changedAt);
+        if (Priority == priority) return;
+        var sequence = checked(_lastHistorySequence + 1);
+        _history.Add(new TicketHistoryEntry(Id, sequence, Status, Status, utc, actorId,
+            TicketHistoryKind.PriorityChanged, previousPriority: Priority, newPriority: priority));
+        _lastHistorySequence = sequence;
+        Priority = priority;
+        UpdatedAt = utc;
+    }
+
+    private static void ValidateActor(Guid? actorId)
+    {
+        if (actorId == Guid.Empty) throw new ArgumentOutOfRangeException(nameof(actorId));
+    }
+
+    private DateTimeOffset ValidateChangeTime(DateTimeOffset changedAt)
+    {
+        var changedAtUtc = changedAt.ToUniversalTime();
+        if (changedAtUtc < UpdatedAt)
+        {
+            throw new ArgumentOutOfRangeException(nameof(changedAt), "A change cannot predate the last update.");
+        }
+
+        return changedAtUtc;
     }
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -28,7 +29,7 @@ public sealed partial class AuthenticationHttpTests
         await using var host = new AuthHost(database);
         var createdAt = new DateTimeOffset(2026, 11, 30, 13, 15, 0, TimeSpan.Zero).AddTicks(1234567);
         await using var factory = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            services.AddSingleton<TimeProvider>(new FixedTicketClock(createdAt))));
+            ConfigureTicketClock(services, createdAt)));
         var password = NewPassword();
         (string Name, string[] Roles, bool Allowed)[] members =
         [
@@ -225,6 +226,15 @@ public sealed partial class AuthenticationHttpTests
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
         Assert.Equal(400, problem?.Status);
+    }
+
+    private static void ConfigureTicketClock(IServiceCollection services, DateTimeOffset utcNow)
+    {
+        services.AddSingleton<TimeProvider>(new FixedTicketClock(utcNow));
+        // Business timestamps stay deterministic; cookies must use the real-time session cache clock.
+        services.PostConfigure<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme,
+            options => options.TimeProvider = TimeProvider.System);
+        services.PostConfigure<SecurityStampValidatorOptions>(options => options.TimeProvider = TimeProvider.System);
     }
 
     private sealed class FixedTicketClock(DateTimeOffset utcNow) : TimeProvider
