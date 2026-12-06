@@ -1,6 +1,6 @@
 # OrlaDesk
 
-**Em desenvolvimento · Etapa 19 de atendimento e histórico validada**
+**Em desenvolvimento · Backend de atendimento, SLA e consultas validado**
 
 OrlaDesk é um projeto de portfólio em C#/.NET para demonstrar uma aplicação full stack de atendimento e gestão de SLA voltada a pequenas empresas. A demonstração usará exclusivamente dados fictícios.
 
@@ -22,7 +22,9 @@ A solução .NET está organizada como um monólito em camadas, com API, aplica�
 
 ## Estado atual
 
-A API contém abertura e comentários de chamados, além das operações de atribuição, prioridade, transições e consulta ao histórico da etapa 19. O pacote foi compilado e validado: 160 casos sem banco na execução anterior e 40 físicos na execução final em SQL Server descartável, sem falhas ou ignorados nos resultados finais. A etapa 19 está concluída tecnicamente, com progresso de 19/30 (63,3%). Frontend, SLA, pesquisa/filtros, indicadores e CI seguem para as entregas correspondentes. [Evidências e limites da validação](docs/diario/01-atendimento.md#validação-física-final--05122026) · [Situação e progresso](SITUACAO_ATUAL.md) · [Contratos de atendimento](docs/AUTHORIZATION.md#operações-de-atendimento-e-histórico)
+A API contém abertura, comentários, atribuição, prioridade, transições e histórico, além de SLA em horas úteis, pesquisa por título, filtros e indicadores da fila autorizada. O Dia 1 está no commit local `7d3744d`; o backend do Dia 2 foi validado com **214 testes aprovados**, incluindo 41 físicos em SQL Server descartável, sem falhas ou ignorados. Após revisão independente sem defeito bloqueante informada pelo proprietário, as etapas 20–22 estão concluídas tecnicamente: **22/30 (73,3%)**, com **8/30 (26,7%) restantes**. O detalhamento 20–30 foi reconstruído nesta retomada e aprovado; não é uma lista original recuperada. As 19 anteriores foram preservadas. O Dia 2 está fechado tecnicamente; etapas 23–30 pendentes e Dia 3 não iniciado. Frontend, design system e CI continuam pendentes. [Diário do Dia 2](docs/diario/02-sla-consultas.md) · [Situação e progresso](SITUACAO_ATUAL.md) · [Contratos e indicadores](docs/AUTHORIZATION.md#pesquisa-filtros-e-indicadores)
+
+Os percentuais representam contagem de etapas, não esforço, prazo ou maturidade de produção. O [planejamento aprovado](PLAN.md#planejamento-aprovado-das-etapas-2030--05122026) mantém identidade/administração, jornadas, acessibilidade, desempenho, segurança, implantação e demonstração pendentes. CaisFlow aguarda conclusão integral do OrlaDesk e autorização explícita.
 
 A solução `OrlaDesk.slnx` usa o SDK .NET 10.0.404 ou um patch compatível. Para restaurar e compilar, execute `dotnet restore OrlaDesk.slnx` e `dotnet build OrlaDesk.slnx --no-restore` na raiz do repositório.
 

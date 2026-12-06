@@ -2,10 +2,10 @@ namespace OrlaDesk.Application.Tickets;
 
 public sealed record TicketReadResult<T>(bool IsAuthorized, T? Value) where T : class;
 
-public sealed class TicketQueries(ITicketAccessContextProvider accessProvider, ITicketReadStore store)
+public sealed class TicketQueries(ITicketAccessContextProvider accessProvider, ITicketReadStore store, TimeProvider? clock = null)
 {
     public async Task<TicketReadResult<TicketPage>> ListAsync(
-        TicketPageRequest page, CancellationToken cancellationToken)
+        TicketPageRequest page, CancellationToken cancellationToken, TicketSearch? search = null)
     {
         var access = GetAuthorizedContext();
         if (access is null)
@@ -13,7 +13,8 @@ public sealed class TicketQueries(ITicketAccessContextProvider accessProvider, I
             return new(false, null);
         }
 
-        return new(true, await store.ListAsync(access, page, cancellationToken));
+        return new(true, await store.ListAsync(access, page, search ?? TicketSearch.Empty,
+            (clock ?? TimeProvider.System).GetUtcNow(), cancellationToken));
     }
 
     public async Task<TicketReadResult<TicketDetails>> FindAsync(Guid id, CancellationToken cancellationToken)
@@ -24,7 +25,14 @@ public sealed class TicketQueries(ITicketAccessContextProvider accessProvider, I
             return new(false, null);
         }
 
-        return new(true, await store.FindAsync(access, id, cancellationToken));
+        return new(true, await store.FindAsync(access, id, (clock ?? TimeProvider.System).GetUtcNow(), cancellationToken));
+    }
+
+    public async Task<TicketReadResult<TicketIndicators>> IndicatorsAsync(TicketSearch search, CancellationToken cancellationToken)
+    {
+        var access = GetAuthorizedContext();
+        return access is null ? new(false, null) : new(true, await store.IndicatorsAsync(access, search,
+            (clock ?? TimeProvider.System).GetUtcNow(), cancellationToken));
     }
 
     private TicketAccessContext? GetAuthorizedContext()

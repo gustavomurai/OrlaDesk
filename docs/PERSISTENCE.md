@@ -38,6 +38,14 @@ A migration foi gerada, revisada e aplicada somente nos descartáveis do fixture
 
 ## Conexão e injeção de dependência
 
+### Consultas de SLA e indicadores
+
+O Dia 2 não acrescenta migration: o SLA é uma projeção dos dados e do histórico existentes. O escopo `VisibleTo` é aplicado antes de pesquisa, filtros, contagem, paginação e indicadores. Fila faz uma contagem, uma projeção da página e uma única leitura ordenada dos eventos dos IDs dessa página, também restrita pelo escopo. Detalhe faz duas consultas no máximo; ausência ou falta de visibilidade não carrega eventos. Não há consulta de histórico por item nem `Include` da coleção.
+
+Indicadores usam uma única projeção com left join do histórico, já filtrada para chamados autorizados e abertos. As linhas são consumidas com `AsAsyncEnumerable`, sem `ToList` de histórico. O domínio mantém estado constante por chamado; a fila retém no máximo os calculadores dos 100 itens da página e os indicadores somente um calculador por vez. A projeção transporta apenas os campos usados no cálculo. O limite padrão de 50 mil linhas por reconstrução, com `Take(limite+1)` no SQL, impede carga sem limite; excesso interrompe a leitura e recebe `503`, sem retornar agregações parciais. O custo cresce com os eventos efetivamente lidos até esse limite; não se afirma desempenho ilimitado ou previamente medido em produção.
+
+Contagem, página e eventos são leituras separadas, sem garantia de snapshot global. Divergências detectáveis de sequência, contador ou cronologia produzem SLA desconhecido. Todos os cálculos usam a referência UTC fornecida pela Application. [Streaming no EF Core](https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying)
+
 A API registra o contexto com escopo de requisição. A configuração é lida de `ConnectionStrings:OrlaDesk` pelos mecanismos padrão do ASP.NET Core. Para uma execução local, configure `ConnectionStrings__OrlaDesk` no ambiente do processo quando precisar usar o banco. Mantenha valores de conexão fora dos arquivos versionados.
 
 A API pode iniciar com a chave ausente. Ao resolver o contexto, um valor ausente ou em branco produz um erro que identifica a chave exigida. A resolução de um contexto configurado não abre conexão nem inicializa o banco.
@@ -52,12 +60,25 @@ Na raiz do repositório, configure a conexão no processo e execute no PowerShel
 dotnet tool restore
 dotnet ef --version
 $efProjects = @('--project', 'src/OrlaDesk.Infrastructure', '--startup-project', 'src/OrlaDesk.Api', '--context', 'OrlaDeskDbContext')
-dotnet ef migrations script 0 InitialCreate @efProjects --output artifacts/InitialCreate.sql
+dotnet ef migrations script 0 @efProjects --output artifacts/InstallCurrentSchema.sql
 dotnet ef migrations has-pending-model-changes @efProjects
 dotnet ef migrations list @efProjects
 ```
 
-Para preparar uma nova instalação local, confirme o servidor e a ausência de `OrlaDesk_Dev`, obtenha aprovação e só então execute `dotnet ef database update InitialCreate @efProjects`. O script de subida deve ser revisado antes da aplicação. Para bancos existentes, verifique o histórico e avalie a alteração antes de qualquer atualização.
+### Instalação até o esquema atual
+
+`InitialCreate` é apenas o primeiro marco e não prepara o esquema completo. O esquema atual inclui, nesta ordem, `20261128220427_InitialCreate`, `20261128230232_AddIdentity` e `20261205041400_AddTicketOperationsHistory`. O Dia 2 não adiciona outra migration.
+
+Em um PowerShell normal, com a ferramenta local e a configuração do ambiente alvo já preparadas sem versionar valores sensíveis, confira o servidor e o banco efetivos, o certificado e o histórico atual. Para uma instalação nova, confirme a ausência do banco de destino; para atualização, revise o histórico e o procedimento de preservação dos dados. Gere e revise o script antes de aplicar:
+
+```powershell
+dotnet ef migrations script 0 @efProjects --output artifacts/InstallCurrentSchema.sql
+dotnet ef migrations list @efProjects
+# Somente depois de conferir e autorizar o destino:
+dotnet ef database update @efProjects
+```
+
+Sem nome de migration no `database update`, o EF avança até o esquema mais recente, em vez de parar em `InitialCreate`. O script a partir de zero é para revisão de instalação nova; em banco existente, gere o script a partir da última migration realmente aplicada. Um banco anterior ao Identity com chamados legados requer o mapeamento de usuários descrito em [Identidade](IDENTITY.md); não contorne o bloqueio da migration. Permissões SQL são necessárias, mas PowerShell administrador não substitui essa conferência. Nenhum desses comandos de aplicação foi executado no banco de desenvolvimento nesta entrega. Na validação, somente o fixture aplicou migrations nos descartáveis. O script de instalação atual foi gerado para revisão em `artifacts/day2-tests/InstallCurrentSchema.sql`.
 
 Na primeira tentativa da Tarefa 006, `OrlaDesk_Dev` entrou em `RECOVERY_PENDING` e o SQL Server registrou o erro 32 do Windows ao abrir o LDF. A causa original do bloqueio segue inconclusiva. Na recuperação manual, o desenvolvedor confirmou o banco `ONLINE` com `AUTO_CLOSE` desativado e executou `DBCC CHECKDB` antes da migration, com zero erros de alocação e consistência. Em seguida, confirmou a aplicação de `20261128220427_InitialCreate` com EF Core 10.0.15, zero migrations pendentes e a presença de `Tickets`, `TicketComments`, `TicketHistoryEntries` e `__EFMigrationsHistory`.
 

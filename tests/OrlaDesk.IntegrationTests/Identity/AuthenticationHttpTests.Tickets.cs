@@ -106,13 +106,13 @@ public sealed partial class AuthenticationHttpTests
             var items = page.GetProperty("items").EnumerateArray().ToArray();
             var expectedIds = members[index].Count == 1 ? [tickets[index].Id] : tickets.Select(ticket => ticket.Id);
             Assert.Equal(expectedIds.Order(), items.Select(item => item.GetProperty("id").GetGuid()).Order());
-            Assert.All(items, item => AssertFields(item, "id", "title", "priority", "status", "createdAt", "updatedAt"));
+            Assert.All(items, item => AssertFields(item, "id", "title", "priority", "status", "createdAt", "updatedAt", "assignee", "sla"));
 
             using var detailResponse = await client.GetAsync($"{route}/{tickets[index].Id}");
             Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
             Assert.True(detailResponse.Headers.CacheControl?.NoStore);
             var detail = await detailResponse.Content.ReadFromJsonAsync<JsonElement>();
-            AssertFields(detail, "id", "title", "description", "priority", "status", "createdAt", "updatedAt");
+            AssertFields(detail, "id", "title", "description", "priority", "status", "createdAt", "updatedAt", "assignee", "sla");
             Assert.Equal(tickets[index].Id, detail.GetProperty("id").GetGuid());
             Assert.Equal(tickets[index].Description, detail.GetProperty("description").GetString());
 

@@ -1,6 +1,6 @@
 # Situação atual do OrlaDesk
 
-**Situação vigente: Dia 1 fechado, etapa 19 concluída tecnicamente; 19/30 etapas (63,3%).** Veja o [fechamento físico](#fechamento-físico-do-dia-1--05122026). As seções anteriores a essa atualização preservam os retratos históricos da inspeção, implementação e revisão inicial.
+**Situação vigente em 05/12/2026: 22/30 etapas concluídas tecnicamente (73,3%), com 8/30 (26,7%) restantes.** Etapas 1–19 preservadas; 20–22 concluídas com base na revisão e nas evidências do Dia 2; 23–30 pendentes. Os percentuais medem contagem de etapas, não esforço, prazo ou maturidade de produção. Veja o [planejamento aprovado](PLAN.md#planejamento-aprovado-das-etapas-2030--05122026) e o fechamento abaixo. As seções anteriores preservam os retratos históricos.
 
 Registro da retomada em **05/12/2026**, baseado na inspeção estática anterior e na consulta de [AGENTS.md](AGENTS.md), [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md) e [README.md](README.md). A auditoria não foi repetida para produzir este documento. Os estados abaixo distinguem código observado, validação histórica e trabalho pendente.
 
@@ -21,7 +21,7 @@ A arquitetura é um monólito em camadas: **Api**, **Application**, **Domain** e
 
 O `global.json` declara SDK **10.0.404**, com `latestPatch`; os pacotes diretos de EF Core, Identity EF e OpenAPI e a ferramenta local `dotnet-ef` usam **10.0.15**. A inspeção confirmou SDK 10.0.404, dotnet-ef 10.0.15, Node.js 22.22.2 e npm 11.3.0 instalados. Isso não comprova uma compilação ou execução atual da aplicação.
 
-## Situação atual do repositório
+## Situação atual do repositório — retrato histórico da inspeção inicial
 
 | Item | Situação observada na inspeção |
 | --- | --- |
@@ -36,7 +36,7 @@ O `global.json` declara SDK **10.0.404**, com `latestPatch`; os pacotes diretos 
 
 A referência local `origin/main` não substitui uma consulta atual ao servidor. A existência local do commit de comentários foi confirmada; sua presença atual no servidor não foi comprovada nesta retomada.
 
-## Progresso por etapas
+## Progresso por etapas — retrato histórico da inspeção inicial
 
 | Situação | Etapas | Total de referência | Percentual |
 | --- | ---: | ---: | ---: |
@@ -160,3 +160,42 @@ As duas execuções com acesso físico criaram e removeram **80 descartáveis ex
 **Dia 1 fechado tecnicamente.** A base era 18/30 (60%); somente a etapa 19 foi acrescentada. A meta de 70% não foi atingida e os percentuais continuam medindo contagem de etapas. As 160 aprovações sem banco são da execução anterior e as 40 físicas são da execução atual, não uma nova regressão única de 200 testes. As 175 aprovações históricas permanecem separadas.
 
 O Dia 2 não foi iniciado. SLA, pesquisa/filtros de negócio, indicadores, interface, design system, acessibilidade, CI, documentação final e demonstração seguem pendentes, assim como as necessidades de identidade e implantação já registradas. O fechamento técnico não representa commit, publicação remota ou maturidade de produção. Histórico e mudanças locais preservados; sem commit, push ou sincronização.
+
+## Dia 2 — SLA, pesquisa, filtros e indicadores — 05/12/2026
+
+Registro anterior ao aceite do mapa; a contagem de 19/30 é histórica e foi atualizada no fechamento abaixo.
+
+O proprietário informou a publicação do Dia 1 em `main`, commit `7d3744dcb43138f1d147f13e6751f252d09915a0`, confirmado como HEAD local nesta entrega. O registro anterior de ausência de publicação descreve o momento do fechamento técnico do Dia 1. Não houve consulta/sincronização remota nesta sessão.
+
+**Dia 2 fechado tecnicamente.** Agora estão implementados e validados no backend: SLA de resolução em horas úteis, pesquisa por título, filtros por estado/prioridade/atribuição, responsável mínimo na fila/detalhe e indicadores da fila autorizada. O SLA usa America/Sao_Paulo, segunda a sexta 09h–18h, sem desconto de feriados; Critical 4h, High 8h, Medium 16h, Low 24h. Pausa não apaga atraso, limite exato cumpre, prioridade anterior altera meta sem zerar consumo e correção posterior não reescreve o resultado da resolução.
+
+Histórico insuficiente recebe SLA desconhecido, com motivo e contagem própria nos indicadores. Fila, detalhe e indicadores usam o mesmo calculador e uma referência UTC por requisição. Responsável é representado por rótulo e vínculo com o usuário atual, sem dados pessoais de conta. As consultas aplicam o escopo antes de contar/paginar/agregar e usam projeção em fluxo com limite explícito, sem N+1 ou coleção ilimitada de eventos. Excesso recebe `503`, sem indicadores parciais.
+
+| Evidência atual | Resultado |
+| --- | --- |
+| Build | Zero avisos e erros |
+| Regressão completa | **214 aprovados: 93 unitários e 121 integração, incluindo 41 físicos; zero falhas e ignorados** |
+| Fuso no runtime .NET 10 | `America/Sao_Paulo`, offset de dezembro de 2026 `-03:00` |
+| Jornada HTTP real | Espera, retomada, resolução no limite, correção de prioridade e concordância entre consultas/indicadores |
+| Limpeza SQL | **43 descartáveis removidos**, ausência conferida pelos nomes exatos |
+| Esquema | Sem migration nova ou alterações pendentes no modelo; roteiro de instalação corrigido até o esquema atual |
+
+TRX finais: `artifacts/day2-tests/regression-final_net10.0_20261205222254.trx` e `artifacts/day2-tests/regression-final_net10.0_20261205222321.trx`. O inventário está em `disposable-databases.csv` e a confirmação `CONFIRMED_ABSENT_43_EXACT_NAMES` em `catalog-all.txt`, no mesmo diretório. O proprietário autorizou novamente a exceção de certificado apenas nos processos desta validação. `OrlaDesk_Dev` não foi consultado ou alterado; migrations foram aplicadas somente nos descartáveis do fixture.
+
+A base formal continua em **19/30 (63,3%)**, porque os documentos não apresentam a correspondência nominal das entregas com as etapas 20–30. Não se inventa uma lista ou se declara 80% pela quantidade de código. As entregas técnicas deste pacote estão concluídas; o mapeamento do contador foi registrado como decisão pendente no plano.
+
+As classificações anteriores de SLA, pesquisa/filtros e indicadores ficam substituídas por esta implementação validada de backend. Permanecem pendentes frontend, painel visual, design system, acessibilidade de interface, CI e demonstração, além das necessidades de identidade/implantação já documentadas. Não houve staging, commit, push, sincronização ou trabalho no CaisFlow. [Diário com regras, comandos, exemplos e limites](docs/diario/02-sla-consultas.md)
+
+## Situação vigente após aprovação da revisão do Dia 2 — 05/12/2026
+
+O proprietário informou revisão independente sem defeito bloqueante e aprovou o mapa das etapas 20–30. Ele foi **reconstruído nesta retomada**, não recuperado como lista original. Nomes, dependências e critérios estão em [PLAN.md](PLAN.md#planejamento-aprovado-das-etapas-2030--05122026); as 19 etapas anteriores foram preservadas.
+
+| Situação vigente | Etapas | Total | Percentual |
+| --- | ---: | ---: | ---: |
+| Concluídas tecnicamente, etapas 1–22 | 22 | 30 | 73,3% |
+| Pendentes, etapas 23–30 | 8 | 30 | 26,7% |
+| Total do OrlaDesk | 30 | 30 | 100% |
+
+As etapas 20 (SLA de resolução em horas úteis), 21 (Pesquisa, filtros e consultas) e 22 (Indicadores autorizados do painel) atendem aos critérios técnicos aprovados, com base no código revisado e nas evidências existentes: 214 aprovações, sendo 93 unitárias e 121 de integração, incluindo 41 físicas; zero falhas/ignorados; 43 descartáveis removidos e ausência conferida pelos nomes exatos. Os TRX finais e limites permanecem no registro do Dia 2 e no [diário](docs/diario/02-sla-consultas.md). Nenhum build ou teste foi repetido nesta atualização documental.
+
+**Dia 2 fechado tecnicamente; Dia 3 não iniciado.** A meta de 80% não foi atingida. Percentuais medem somente contagem de etapas, sem equivaler a esforço, prazo ou maturidade de produção. Continuam pendentes as oito etapas do plano: design system, fundação frontend/sessão, identidade/administração, jornadas, painel visual, acessibilidade, desempenho/segurança/confiabilidade/implantação e CI/regressão/documentação/demonstração. SMTP real, recuperação de senha, gestão de perfis e decisões sobre sessões/chaves não foram declarados concluídos. CaisFlow aguarda conclusão integral do OrlaDesk e autorização explícita. Sem commit, push ou sincronização nesta preparação.

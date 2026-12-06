@@ -62,15 +62,14 @@ public sealed class TicketReadSqlServerTests(ITestOutputHelper output)
         Assert.Null(await store.FindAsync(access, Guid.NewGuid(), cancellation));
 
         Assert.Collection(sql.Commands,
-            Count, Page, Count, Page, Count, Detail, Detail, Detail, Detail);
+            Count, Page, History, Count, Page, History, Count, Detail, History, Detail, Detail, Detail);
         Assert.All(sql.Commands, command =>
         {
             Assert.Matches(@"WHERE \[[^\]]+\]\.\[RequesterId\] = @", command.Text);
             Assert.Contains(requester.Id, command.Parameters);
             Assert.DoesNotContain("[AspNetUsers]", command.Text);
-            Assert.DoesNotContain("[AssigneeId]", command.Text);
         });
-        Assert.Contains(assignedToRequester.Id, sql.Commands[6].Parameters);
+        Assert.Contains(assignedToRequester.Id, sql.Commands[9].Parameters);
         Assert.Empty(context.ChangeTracker.Entries());
 
         sql.Commands.Clear();
@@ -103,6 +102,13 @@ public sealed class TicketReadSqlServerTests(ITestOutputHelper output)
             (await store.FindAsync(elevated, assignedToRequester.Id, cancellation))!.Id);
         Assert.Equal(unassigned.Id, (await store.FindAsync(elevated, unassigned.Id, cancellation))!.Id);
         Assert.All(sql.Commands, command => Assert.DoesNotContain("[RequesterId]", command.Text));
+    }
+
+    private static void History(SqlCommand command)
+    {
+        Assert.Contains("[TicketHistoryEntries]", command.Text);
+        Assert.Contains("ORDER BY", command.Text);
+        Assert.Contains("[Sequence]", command.Text);
     }
 
     private static void Count(SqlCommand command)

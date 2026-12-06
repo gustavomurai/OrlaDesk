@@ -1,5 +1,7 @@
 # Plano do OrlaDesk
 
+**Situação vigente em 05/12/2026: 22/30 etapas concluídas tecnicamente (73,3%), com 8/30 (26,7%) restantes.** Etapas 1–19 preservadas; 20–22 concluídas com base na revisão e nas evidências do Dia 2; 23–30 pendentes. Os percentuais medem contagem de etapas, não esforço, prazo ou maturidade de produção.
+
 ## Objetivo
 
 Desenvolver o OrlaDesk como produto demonstrativo profissional de atendimento e gestão de SLA para pequenas empresas, com dados fictícios. O portfólio deve evidenciar decisões de produto e engenharia em fluxos completos de atendimento e SLA, com foco em vagas brasileiras de estágio, trainee e desenvolvimento inicial em C#/.NET.
@@ -85,7 +87,7 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 
 - A **Tarefa 014 — Comentários** implementa a inclusão e leitura de comentários compartilhados e imutáveis. O escopo é o do chamado pai. O contrato expõe o vínculo do autor com a conta autenticada e com o solicitante do chamado por `author.isCurrentUser` e `author.type`. [Autorização de chamados](docs/AUTHORIZATION.md)
 - A inclusão usa `RepeatableRead` para proteger a verificação de estado até confirmar a inserção. A listagem usa o índice existente em `TicketId` e pagina em ordem cronológica com desempate pelo ID. [Persistência relacional](docs/PERSISTENCE.md)
-- A Tarefa 014 recebeu aprovação técnica na revisão independente do ChatGPT, sem defeitos bloqueantes. A retomada confirmou o commit local `4a11e8f62bfff9c9da00284740ef182bf093be28` e a referência local `origin/main` nesse commit, sem confirmação atual do servidor remoto por falha de rede. O pacote posterior de atendimento e a validação física encerraram tecnicamente a etapa 19, ainda sem commit ou publicação desse pacote. [Fechamento do Dia 1](PROGRESS.md#fechamento-físico-do-dia-1--05122026)
+- A Tarefa 014 recebeu aprovação técnica na revisão independente do ChatGPT, sem defeitos bloqueantes. A retomada confirmou o commit local `4a11e8f62bfff9c9da00284740ef182bf093be28`. O pacote posterior de atendimento e a validação física encerraram a etapa 19; o proprietário informou a publicação do Dia 1 em `main`, commit `7d3744dcb43138f1d147f13e6751f252d09915a0`, confirmado como HEAD local no início do Dia 2. O servidor remoto não foi consultado nesta entrega. [Fechamento do Dia 1](PROGRESS.md#fechamento-físico-do-dia-1--05122026)
 
 ## Decisões pendentes
 
@@ -94,8 +96,6 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 - Validar a entrega com um relay SMTP real e implementar a recuperação de senha.
 - Integrar o frontend aos endpoints de sessão na mesma origem HTTPS e validar os fluxos em navegador real. As sessões ficam em memória por instância. A implantação com múltiplas instâncias requer armazenamento compartilhado de sessões e persistência protegida das chaves de Data Protection.
 - Avaliar os limites globais de requisições e a proteção contra saturação de recursos antes da implantação.
-- Definir prazos por prioridade, calendário e fuso horário do expediente, além das regras de início, pausa, retomada e encerramento do SLA.
-- Definir campos de pesquisa, filtros e indicadores do dashboard.
 - Configurar uma instância dedicada para a suíte física no GitHub Actions e definir como carregar os dados fictícios da demonstração.
 
 ## Pacote de atendimento da etapa 19 — retomada
@@ -106,6 +106,17 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 - Escrita e evento confirmam juntos; `RowVersion`, sequência única e transação protegem concorrência. Conflitos recebem `409`, sem retry automático. [Contratos](docs/AUTHORIZATION.md#operações-de-atendimento-e-histórico)
 - A categoria dos quatro testes físicos de comentários foi corrigida e os quatro foram executados e aprovados. A suíte física final aprovou 40 casos, incluindo upgrade, atomicidade e concorrência, e a limpeza dos 80 descartáveis das duas execuções reais foi conferida pelos nomes exatos. A etapa 19 está concluída tecnicamente. A abertura continua identificada no próprio chamado, sem evento retroativo. [Evidências e limites](docs/diario/01-atendimento.md#validação-física-final--05122026)
 
+## Entrega técnica do Dia 2 — 05/12/2026
+
+Registro anterior ao aceite do mapa: a contagem de 19/30 abaixo descreve aquele momento e é sucedida pelo fechamento aprovado nesta retomada.
+
+- O proprietário informou a publicação do Dia 1 em `main`, commit `7d3744dcb43138f1d147f13e6751f252d09915a0`, confirmado como HEAD local. Não houve consulta/sincronização remota nesta entrega. A base comprovada é 19/30 (63,3%).
+- Implementado SLA de resolução em horas úteis, segunda a sexta 09h–18h, America/Sao_Paulo, sem desconto de feriados; Critical 4h, High 8h, Medium 16h, Low 24h. Abre contagem na abertura, pausa em espera, retoma em atendimento e congela na resolução; limite exato cumpre. Prioridade antes de resolver altera meta sem zerar consumo; correção posterior não reescreve o resultado histórico.
+- Pesquisa literal por título e filtros combinados por estado, prioridade e atribuição; responsável mínimo e SLA na fila/detalhe; indicadores filtrados e autorizados de abertos, sem responsável, em risco, vencidos e SLA desconhecido. Escopo precede contagem, agregação e paginação. Atraso e pausa são independentes.
+- Leitura de eventos em fluxo, projeções mínimas e limite explícito de 50 mil linhas por reconstrução, sem N+1 ou coleção ilimitada de histórico. Excesso recebe `503`, sem totais parciais. Não foram adicionados pacotes ou migrations.
+- Build sem avisos/erros; regressão completa com **214 aprovações**, zero falhas/ignorados. Fuso validado no runtime e jornada HTTP com cookies/SQL reais por espera, retomada, resolução e correção posterior de prioridade. Os 43 descartáveis foram removidos, com conferência dos nomes exatos. [Diário e evidências](docs/diario/02-sla-consultas.md)
+- **Dia 2 fechado tecnicamente.** O contador formal permanece em **19/30 (63,3%)** até existir mapeamento aprovado das entregas nas etapas restantes; não se atribuem números por volume de código nem se declara 80%. Frontend e design system seguem para o pacote visual.
+
 ## Meta acumulada de quatro dias
 
 | Dia | Entrega planejada | Meta acumulada por contagem de etapas |
@@ -115,7 +126,29 @@ O desenvolvimento permanece dedicado exclusivamente ao OrlaDesk até sua conclus
 | 3 | Design system, frontend e integração das jornadas e do painel | 90% (27/30) |
 | 4 | Regressão, qualidade, CI, documentação e demonstração | 100% (30/30) |
 
-São metas solicitadas, não conclusões verificadas ou garantias de prazo. A base era 18/30 (60%); o fechamento técnico da etapa 19 elevou o resultado verificado do Dia 1 para 19/30 (63,3%). O recorte não fornece critérios ou evidências para declarar concluídas outras duas etapas além da 19; não se inventam nomes ou conclusão das etapas 20 e 21 para atingir 70%. As decisões e entregas posteriores continuam dentro do MVP aprovado, e o Dia 2 não foi iniciado.
+Registro histórico das metas e do fechamento do Dia 1, anterior ao Dia 2: são metas solicitadas, não conclusões verificadas ou garantias de prazo. A base era 18/30 (60%); o fechamento técnico da etapa 19 elevou o resultado verificado do Dia 1 para 19/30 (63,3%). O recorte não fornece critérios ou evidências para declarar concluídas outras duas etapas além da 19; não se inventam nomes ou conclusão das etapas 20 e 21 para atingir 70%. As decisões e entregas posteriores continuam dentro do MVP aprovado, e o Dia 2 não foi iniciado.
+
+## Planejamento aprovado das etapas 20–30 — 05/12/2026
+
+O proprietário aprovou os nomes, dependências e critérios da proposta da seção 4.2 de `artifacts/day2-review/revisao-dia2.md`. Este detalhamento foi **reconstruído nesta retomada**; não representa uma lista original recuperada. A busca nos documentos locais, no histórico Git e nos PDFs do projeto não encontrou aquela lista nominal. As 19 etapas anteriores e o total de 30 foram preservados, sem renumeração. O arquivo de revisão permanece artefato local fora do commit; a tabela abaixo é o registro versionável do planejamento aprovado.
+
+A revisão independente, conforme informado pelo proprietário, não identificou defeito bloqueante. As etapas **20, 21 e 22 estão concluídas tecnicamente** com base no código revisado e na regressão já executada do Dia 2: 214 aprovações (93 unitárias e 121 de integração, incluindo 41 físicas), zero falhas e ignorados, com 43 descartáveis removidos e ausência conferida pelos nomes exatos. As etapas **23–30 permanecem pendentes**. Qualidade é contínua; dependências permitem paralelismo onde indicado, sem iniciar novas entregas nesta tarefa.
+
+| Nº | Entrega | Base existente | Critério de aceite aprovado | Dependências/estado |
+| ---: | --- | --- | --- | --- |
+| 20 | SLA de resolução em horas úteis | Critério SLA e política autorizada do Dia 2 | Calendário/fuso e limites, pausa/retomada, resolução, prioridade congelada, legacy/unknown e testes de unidade/SQL com evidências. | 19; concluída tecnicamente |
+| 21 | Pesquisa, filtros e consultas | Critério Consulta e indicadores de PLAN; AUTHORIZATION | Busca literal, filtros AND, escopo antes da contagem/página, ordem estável, responsável mínimo e SLA concordante na fila/detalhe. | 19–20; concluída tecnicamente |
+| 22 | Indicadores autorizados do painel | Mesmo critério e definições do Dia 2 | Abertos/sem responsável/risco/atraso/unknown corretos com dados conhecidos; asOf e sobreposição claros; limites sem N+1/totais parciais. | 20–21; concluída tecnicamente |
+| 23 | Fluxos e design system | Planejamento visual e critério Interface de PLAN | Revisar jornadas por perfil, identidade, tipografia, cores, espaços, estados, componentes, responsividade e critérios de acessibilidade antes da interface. | Contratos atuais; avaliar ferramentas somente por necessidade concreta; pendente |
+| 24 | Fundação React e sessão HTTPS | Stack e decisões de sessão/identidade | React/TypeScript/Vite/Tailwind, navegação/layout base, sessão e antiforgery, origem/proxy HTTPS e estados básicos verificados em navegador. | 23 e Identity existente; pendente |
+| 25 | Pendências de identidade e administração | Decisões pendentes de PLAN/IDENTITY | Definir/implementar recuperação de senha e gestão de perfis após primeiro administrador, validar relay real e fluxos permitidos/negados sem expor credenciais. | Contratos a revisar; pode avançar em paralelo ao visual; 24 para jornadas completas; pendente |
+| 26 | Jornadas de chamados e atendimento | Critérios Chamados, fluxo e Interface | Abrir/listar/detalhar/comentar, atribuir/alterar/remover responsável, prioridade, estados, histórico/SLA e conflitos com sessão real e visibilidade por perfil. | 19–21, 23–24; 25 para fluxos adicionais de identidade; pendente |
+| 27 | Painel, filtros e indicadores visuais | Critério Consulta e indicadores e interface prevista | Filtros/paginação integrados, indicadores não aditivos, referência temporal clara, pausa/atraso/unknown distintos e dados conhecidos; sem expandir escopo por referências. | 22, 24 e jornadas base de 26; pendente |
+| 28 | Usabilidade, responsividade e acessibilidade | Critério Interface; WCAG 2.2 AA como referência | Verificar teclado, foco, rótulos, contraste, mensagens e telas pequenas/grandes nas jornadas críticas; corrigir e registrar critérios aplicáveis antes de declarar conformidade. | 23–27, com avaliação contínua durante construção; pendente |
+| 29 | Desempenho, segurança, confiabilidade e implantação | AGENTS e decisões sobre limites, sessões, proxies e chaves | Medir consultas/jornadas/limites com volume representativo; revisar autorização/CSRF/privacidade, falhas/concorrência/saturação; definir implantação e tratar sessões/chaves conforme a arquitetura escolhida. | 20–28; múltiplas instâncias somente se adotadas, sem presumir suporte já pronto; pendente |
+| 30 | CI, regressão final, documentação e demonstração | Critério Qualidade e entrega | GitHub Actions com ambiente relacional dedicado; checks/regressão e evidências; OpenAPI/README reproduzíveis no esquema atual; seed e roteiro fictícios; aceite final. | 20–29 para fechamento; preparar CI antes quando útil; publicação somente autorizada; pendente |
+
+**Dia 2 fechado tecnicamente e com mapeamento aprovado: 22/30 (73,3%); restantes 8/30 (26,7%).** A meta acumulada de 80% (24/30) não foi atingida. Evidências, TRX, limites e pendências estão no [diário do Dia 2](docs/diario/02-sla-consultas.md). As pendências de identidade, SMTP real, navegador, acessibilidade, desempenho, segurança, implantação, CI e demonstração continuam nos critérios acima. Não houve alteração de implementação ou nova execução de testes nesta atualização documental. O Dia 3 não foi iniciado. CaisFlow aguarda conclusão integral do OrlaDesk e autorização explícita.
 
 ## Melhorias posteriores
 

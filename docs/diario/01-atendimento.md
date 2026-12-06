@@ -295,3 +295,7 @@ A consulta final foi executada somente em `master`, com `WHERE name IN (...)` co
 **Dia 1 fechado e etapa 19 concluída tecnicamente.** O progresso passa de **18/30 (60%) para 19/30 (63,3%)**, restando **11/30 (36,7%)**. Não foram concluídas outras etapas e a meta acumulada de 70% não foi atingida. O código permanece sem commit ou publicação; o remoto não foi sincronizado.
 
 O fechamento cobre o pacote de atendimento e sua validação, sem declarar concluídas as pendências gerais de identidade, SMTP real, navegador, implantação, SLA ou interface. O Dia 2 não foi iniciado. As mudanças locais e o histórico anterior foram preservados; `git diff --check` passou ao final.
+
+## Publicação registrada na abertura do Dia 2
+
+Em 05/12/2026, o proprietário informou a publicação deste pacote em `main`, commit `7d3744dcb43138f1d147f13e6751f252d09915a0` — `feat: complete ticket operations and history`. O hash foi confirmado como HEAD local. O registro anterior de ausência de commit/publicação descreve o momento do fechamento técnico; esta nota registra o marco posterior. Não houve consulta ou sincronização remota pelo agente no Dia 2.

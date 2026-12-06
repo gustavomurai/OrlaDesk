@@ -29,6 +29,8 @@ public sealed class TicketCreation(
 
         await store.AddAsync(ticket, cancellationToken);
         return new(true, new TicketDetails(ticket.Id, ticket.Title, ticket.Description, ticket.Priority,
-            ticket.Status, ticket.CreatedAt, ticket.UpdatedAt), null);
+            ticket.Status, ticket.CreatedAt, ticket.UpdatedAt, null,
+            TicketSlaView.From(new ResolutionSla(new(ticket.CreatedAt, ticket.UpdatedAt, ticket.Priority, ticket.Status, 0),
+                createdAt, new BusinessCalendar()).Finish())), null);
     }
 }

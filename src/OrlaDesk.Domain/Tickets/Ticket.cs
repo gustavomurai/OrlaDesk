@@ -64,15 +64,7 @@ public sealed class Ticket
             throw new ArgumentOutOfRangeException(nameof(nextStatus), "Ticket status is undefined.");
         }
 
-        var isAllowed = (Status, nextStatus) switch
-        {
-            (TicketStatus.Open, TicketStatus.InProgress) => true,
-            (TicketStatus.InProgress, TicketStatus.WaitingForCustomer or TicketStatus.Resolved) => true,
-            (TicketStatus.WaitingForCustomer, TicketStatus.InProgress) => true,
-            _ => false
-        };
-
-        if (!isAllowed)
+        if (!CanTransition(Status, nextStatus))
         {
             throw new InvalidOperationException($"A ticket cannot transition from {Status} to {nextStatus}.");
         }
@@ -122,6 +114,14 @@ public sealed class Ticket
     {
         if (actorId == Guid.Empty) throw new ArgumentOutOfRangeException(nameof(actorId));
     }
+
+    public static bool CanTransition(TicketStatus from, TicketStatus to) => (from, to) switch
+    {
+        (TicketStatus.Open, TicketStatus.InProgress) => true,
+        (TicketStatus.InProgress, TicketStatus.WaitingForCustomer or TicketStatus.Resolved) => true,
+        (TicketStatus.WaitingForCustomer, TicketStatus.InProgress) => true,
+        _ => false
+    };
 
     private DateTimeOffset ValidateChangeTime(DateTimeOffset changedAt)
     {

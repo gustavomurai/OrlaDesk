@@ -28,10 +28,22 @@ Os dois endpoints exigem a sessão autenticada e a política `TicketRead`. As re
 
 | Endpoint | Resposta de sucesso |
 | --- | --- |
-| `GET /api/tickets` | `200` com `items`, `page`, `pageSize` e `totalCount`. Cada item contém `id`, `title`, `priority`, `status`, `createdAt` e `updatedAt`. |
+| `GET /api/tickets` | `200` com `items`, `page`, `pageSize` e `totalCount`. Cada item contém `id`, `title`, `priority`, `status`, `createdAt`, `updatedAt`, `assignee` e `sla`. |
 | `GET /api/tickets/{id}` | `200` com os mesmos campos de um item e `description`. |
 
-Os contratos usam JSON com nomes em camelCase, prioridade e estado como números conforme o domínio e datas UTC no formato ISO 8601. A leitura expõe apenas os campos da tabela. Os identificadores de solicitante e responsável e os dados da conta ficam no servidor. [Domínio de chamados](DOMAIN.md)
+Os contratos usam JSON com nomes em camelCase, prioridade e estado como números conforme o domínio e datas UTC no formato ISO 8601. A leitura expõe apenas os campos documentados e o SLA calculado. Os identificadores de solicitante e responsável e os dados da conta ficam no servidor. [Domínio de chamados](DOMAIN.md)
+
+O responsável atual aparece como `assignee={label,isCurrentUser}`, ou nulo, na fila e no detalhe, com o mesmo rótulo pseudônimo do atendimento. Nenhum ID interno, e-mail ou nome de conta é acrescentado a essas respostas. O POST de abertura também devolve os campos adicionais do detalhe.
+
+`sla` contém `state` (`active`, `paused`, `resolvedOnTime`, `resolvedLate` ou `unknown`), `isPaused`, `isBreached`, `isAtRisk`, `targetBusinessMinutes`, `consumedBusinessMinutes`, `remainingBusinessMinutes`, `overdueBusinessMinutes`, `estimatedDueAt`, `asOf`, `timeZone` e `unknownReason`. Quantidades são minutos úteis, podendo conter frações. `isBreached` é nulo se o histórico não permite calcular; os demais campos de tempo também ficam nulos nesse caso. [Fórmulas e exemplos](DOMAIN.md#sla-demonstrativo-de-resolução)
+
+### Pesquisa, filtros e indicadores
+
+Fila e `GET /api/tickets/indicators` aceitam os mesmos filtros opcionais, combinados com AND: `search` busca uma parte literal do título, após trim, até 150 unidades UTF-16; `status` e `priority` usam nomes das enumerações ou seus valores de 0 a 3; `assignment` aceita `Any=0`, `Unassigned=1`, `Assigned=2` e `Mine=3`. `Mine` compara o responsável com a identidade autenticada, sem ampliar o escopo de leitura do solicitante. Texto vazio equivale a ausência de pesquisa. Caracteres como `%` são literais, e comparação de caixa/acentos segue a collation existente do SQL Server. Filtros inválidos recebem `400` com ProblemDetails, sem executar a consulta de negócio.
+
+Os indicadores exigem `TicketRead`, retornam `200` com `open`, `unassigned`, `atRisk`, `overdue`, `unknownSla`, `asOf` e `timeZone` e usam a fila autorizada já filtrada, independentemente da página. `open` conta não resolvidos; `unassigned` conta abertos sem responsável; `atRisk` conta abertos em `Open`/`InProgress`, com cálculo conhecido, não vencidos e até 60 minutos úteis restantes, incluindo zero; `overdue` conta abertos com consumo maior que a meta, inclusive em espera; `unknownSla` explicita abertos cujo SLA não pôde ser calculado. Os indicadores não são parcelas a somar: sem responsável, risco ou atraso podem se sobrepor aos abertos e entre si, exceto risco e atraso, mutuamente exclusivos.
+
+O relógio `TimeProvider` fornece uma única referência por requisição. Todos os SLAs da página usam essa referência; os indicadores retornam a própria referência em `asOf`. Leituras HTTP distintas podem observar outros instantes e gravações concorrentes; não há snapshot global entre requisições. Dados inconsistentes durante a reconstrução recebem SLA desconhecido em vez de cumprimento presumido. Uma consulta que ultrapasse 50 mil linhas de reconstrução recebe `503`, ProblemDetails e `no-store`, sem indicadores parciais; filtros mais restritos reduzem a carga. As respostas de consulta preservam `401`, `403`, `404` e os controles de cache existentes.
 
 A listagem usa `page=1` e `pageSize=20` por padrão. `page` deve ser positivo, `pageSize` deve estar entre 1 e 100 e o deslocamento `(page - 1) * pageSize` deve caber em um inteiro de 32 bits. A ordenação usa `CreatedAt DESC, Id DESC`. Uma página além do fim retorna `items` vazio e o total visível. Paginação inválida ou identificador malformado ou vazio recebe `400` com ProblemDetails.
 

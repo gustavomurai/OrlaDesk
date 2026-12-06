@@ -75,7 +75,7 @@ public sealed partial class AuthenticationHttpTests
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
             Assert.True(response.Headers.CacheControl?.NoStore);
             var ticket = await response.Content.ReadFromJsonAsync<JsonElement>();
-            AssertFields(ticket, "id", "title", "description", "priority", "status", "createdAt", "updatedAt");
+            AssertFields(ticket, "id", "title", "description", "priority", "status", "createdAt", "updatedAt", "assignee", "sla");
             var id = ticket.GetProperty("id").GetGuid();
             Assert.NotEqual(Guid.Empty, id);
             Assert.Equal(ValidTicketTitle, ticket.GetProperty("title").GetString());
